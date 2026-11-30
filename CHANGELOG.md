@@ -2,6 +2,15 @@
 
 Night Reels versions are plain numbers: v1, v2, v3… Each version is pushed to `main`.
 
+## v5 — 2026-11-30
+
+- **Offline first.** The service worker precaches the whole app on install (page, fonts, icons, manifest, the example reels, posters and stage strips) in one versioned cache, `night-reels-v5`. Opening the app is always answered from that cache, never the network, and everything else is cache first. Example reels play offline, including the byte-range requests video players make.
+- **No other sites.** The Google Fonts are now self-hosted in `fonts/` (Latin and Latin Extended), so the app makes no requests outside its own folder.
+- **3-second ceiling on the network.** The renders list and the render-job calls give up after 3 s and the app carries on with what it has.
+- **Journal saved on this device** (localStorage), with a Clear journal button. Photos are still never stored.
+- **Updates:** a new version waits until you tap "A new version is ready. Tap to update."
+- **Screens and the back button.** The app is now one page with hash routes: `#/` (Log), `#/dream/<id>`, `#/journal`, `#/people`, `#/examples`. Each screen change and each dialog adds one history entry, Back steps through them (it closes a dialog before leaving a screen), tapping the screen you are already on adds nothing, and a deep link opened cold still has Log behind it. A Back button in the top bar covers home-screen apps with no browser back.
+
 ## v4 — 2026-11-30
 
 - **Renders now show what you described.** The pipeline used to pick the nearest of nine hand-built places and,

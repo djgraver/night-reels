@@ -13,10 +13,24 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
+/* Fonts ship with the app (fonts/), so it renders the same with no network. Latin + Latin Extended subsets. */
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-normal-latin-ext-1da89f.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-normal-latin-cf8d2b.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-normal-latin-ext-616b92.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-normal-latin-d53d00.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-italic-latin-ext-fd6f40.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-italic-latin-52a6c2.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-normal-latin-ext-28cfb3.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-normal-latin-2d243d.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/manrope-normal-latin-ext-4f1857.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/manrope-normal-latin-66cfc0.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/manrope-normal-latin-ext-4f1857.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/manrope-normal-latin-66cfc0.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/manrope-normal-latin-ext-4f1857.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/manrope-normal-latin-66cfc0.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/manrope-normal-latin-ext-4f1857.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/manrope-normal-latin-66cfc0.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 /* Layout: a night journal. One calm column on phones; on wide screens the log sits left, the dream plays right, the journal runs underneath.
    Deliberately single dark theme: this is an app you open in bed. */
 :root{
@@ -203,8 +217,35 @@ details.spec[open] summary::after{content:"–"}
 .ex-toggle{appearance:none;border:1px solid rgba(229,210,163,.35);background:rgba(14,17,32,.6);color:var(--moth);font:600 14px var(--f-body);border-radius:999px;padding:10px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:10px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .ex-toggle:hover{border-color:var(--moth)}
 .ex-toggle svg{transition:transform .25s}
-.ex-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
-.ex-panel{width:100%}
+/* Screens (hash routes) */
+main{display:block}
+.screen{display:flex;flex-direction:column;gap:24px;width:100%;margin-inline:auto;min-width:0}
+.screen-log{max-width:760px}
+.screen-dream{max-width:900px}
+body:not([data-screen="log"]) .brand h1,body:not([data-screen="log"]) .brand>p:not(.eyebrow){display:none}
+body:not([data-screen="log"]) header.top{padding-top:0}
+/* Nav: sticky, frosted; has its own Back for home-screen apps with no browser back */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:rgba(14,17,32,.92)}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:8px;margin-inline:-8px;border-radius:14px;background:rgba(14,17,32,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line)}
+.navback{appearance:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--mist);font:600 14px var(--f-body);border-radius:10px;padding:8px 12px 8px 8px;cursor:pointer;min-height:40px}
+.navback:hover{border-color:var(--faint)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.tab{appearance:none;border:0;background:transparent;color:var(--dim);font:600 14px var(--f-body);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.tab:hover{color:var(--mist)}
+.tab[aria-current="page"]{color:var(--night);background:var(--mist)}
+.tab .n{font:500 11px var(--f-mono);opacity:.75}
+/* Confirm dialog */
+dialog.dlg{border:1px solid var(--line);border-radius:18px;background:var(--deep);color:var(--mist);padding:22px;max-width:min(420px,calc(100vw - 32px));width:100%}
+dialog.dlg::backdrop{background:rgba(6,8,16,.66);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog.dlg h2{font-size:26px;margin:0 0 8px}
+dialog.dlg p{margin:0 0 18px;color:var(--dim)}
+dialog.dlg .row{justify-content:flex-end}
+.danger{appearance:none;border:0;background:#e59a8f;color:#2a0f0b;font:700 14px var(--f-body);border-radius:10px;padding:10px 16px;cursor:pointer}
+/* New version available */
+.update-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:21;appearance:none;border:1px solid rgba(229,210,163,.5);
+  background:rgba(22,26,44,.96);color:var(--mist);font:600 14px var(--f-body);border-radius:12px;padding:12px 16px;cursor:pointer;display:inline-flex;gap:10px;align-items:center;max-width:calc(100vw - 32px);white-space:nowrap}
+.update-bar b{color:var(--moth)}
 .ex-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .ex-card{background:rgba(22,26,44,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .ex-card img{aspect-ratio:4/3;width:100%;max-width:100%;object-fit:cover;display:block;background:#05060c}
@@ -227,7 +268,20 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
     <div><div class="clock" id="clock"></div><p class="sky-mood" id="skyMood" aria-hidden="true"></p></div>
   </header>
 
-  <div class="grid">
+  <nav class="nav" aria-label="Screens">
+    <button class="navback" id="backBtn" type="button" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      Back
+    </button>
+    <div class="tabs">
+      <button class="tab" type="button" data-go="log">Log</button>
+      <button class="tab" type="button" data-go="journal">Journal <span class="n" id="jCount"></span></button>
+      <button class="tab" type="button" data-go="people">People</button>
+    </div>
+  </nav>
+
+  <main id="main">
+  <div class="screen screen-log" data-screen="log">
     <!-- LOG -->
     <section class="panel" aria-labelledby="logH">
       <div>
@@ -259,7 +313,15 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
         <label class="toggle" id="claudeToggleWrap" hidden><input type="checkbox" id="claudeToggle" checked> Let Claude read it closely</label>
       </div>
     </section>
+    <div class="ex-foot">
+      <button class="ex-toggle" type="button" data-go="examples">
+        Read or watch example dreams
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
 
+  <div class="screen screen-dream" data-screen="dream" hidden>
     <!-- RESULT -->
     <section class="panel idle" id="result" aria-labelledby="resH">
       <div class="section-head">
@@ -330,6 +392,17 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
     </section>
   </div>
 
+  <div class="screen" data-screen="journal" hidden>
+  <section aria-labelledby="jH" style="display:flex;flex-direction:column;gap:14px">
+    <div class="section-head">
+      <div><p class="eyebrow">Journal</p><h2 id="jH">Nights so far</h2></div>
+      <div class="row"><p class="note">Saved on this device only.</p><button class="ghost" id="clearJournal" type="button">Clear journal</button></div>
+    </div>
+    <div class="journal" id="journal"></div>
+  </section>
+  </div>
+
+  <div class="screen" data-screen="people" hidden>
   <section class="panel" aria-labelledby="pH" id="peoplePanel">
     <div class="section-head">
       <div><p class="eyebrow">People</p><h2 id="pH">Faces you might dream about</h2></div>
@@ -339,27 +412,24 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
     <div class="people-grid" id="peopleGrid"></div>
     <div class="row"><button class="ghost" id="addPerson" type="button">+ Add a person</button></div>
   </section>
+  </div>
 
-  <section aria-labelledby="jH" style="display:flex;flex-direction:column;gap:14px">
-    <div class="section-head">
-      <div><p class="eyebrow">Journal</p><h2 id="jH">Nights so far</h2></div>
-      <p class="note">Nothing is saved yet. This list lasts until you close the page.</p>
-    </div>
-    <div class="journal" id="journal"></div>
-  </section>
-
-  <section class="ex-foot" aria-label="Example dreams">
-    <button class="ex-toggle" id="exToggle" type="button" aria-expanded="false" aria-controls="exPanel">
-      Read or watch example dreams
-      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <div class="ex-panel" id="exPanel" hidden>
-      <p class="note" style="text-align:center;margin-bottom:14px">Three written-up dreams with finished reels. Watch one, or borrow its words to try the log.</p>
+  <div class="screen" data-screen="examples" hidden>
+    <section aria-labelledby="exH" style="display:flex;flex-direction:column;gap:14px">
+      <div class="section-head"><div><p class="eyebrow">Examples</p><h2 id="exH">Example dreams</h2></div>
+        <p class="note">Three written-up dreams with finished reels. Watch one, or borrow its words to try the log.</p></div>
       <div class="ex-list" id="exList"></div>
-    </div>
-  </section>
+    </section>
+  </div>
+  </main>
 </div>
 <div class="toast" id="toast" hidden></div>
+<button class="update-bar" id="updateBar" type="button" hidden>A new version is ready. <b>Tap to update</b></button>
+<dialog class="dlg" id="dlg" aria-labelledby="dlgT">
+  <h2 id="dlgT"></h2>
+  <p id="dlgB"></p>
+  <div class="row"><button class="ghost" id="dlgNo" type="button">Cancel</button><button class="danger" id="dlgOk" type="button"></button></div>
+</dialog>
 
 <script>
 "use strict";
@@ -757,6 +827,10 @@ function relinkPeople(spec){
    RenderResult = { kind:"video", src } | { kind:"image", src } | { kind:"live", start(canvas), stop(), update(spec) }
    Swap PLACEHOLDER for a pipeline client (POST spec → poll → {kind:"video",src}).
    ===================================================================== */
+/* Every network call has a 3 s ceiling; the app never waits longer than that on the network. */
+function fetchT(url,opts={},ms=3000){ const ac=new AbortController(); const t=setTimeout(()=>ac.abort(),ms);
+  opts.signal?.addEventListener("abort",()=>ac.abort());
+  return fetch(url,Object.assign({},opts,{signal:ac.signal})).finally(()=>clearTimeout(t)) }
 const sleep=(ms,signal)=>new Promise((res,rej)=>{const t=setTimeout(res,ms);signal?.addEventListener("abort",()=>{clearTimeout(t);rej(new Error("aborted"))})});
 const PipelineRenderer = {
   id:"pipeline", label:"Render pipeline",
@@ -767,7 +841,7 @@ const PipelineRenderer = {
   //    POST {endpoint}/jobs (spec JSON) -> {job_id};  GET {endpoint}/jobs/{id} -> {status:"queued"|"running"|"done"|"failed", progress?:0..1, eta_s?, result?:{src,poster}, error?}
   endpoint:null,
   async lookup(spec){
-    try{ const r=await fetch(this.manifest,{cache:"no-store"}); if(!r.ok) return null; const m=await r.json();
+    try{ this._m=this._m||fetchT(this.manifest).then(r=>r.ok?r.json():{}).catch(()=>{ this._m=null; return {} }); const m=await this._m;
       const hit=m[spec.id]||m["t_"+hashStr(spec.input.transcript).toString(36)]; return hit&&hit.src?{kind:"video",src:hit.src,poster:hit.poster||null,stages:hit.stages||null}:null }catch(_){ return null }
   },
   async render(spec,{onProgress,signal}={}){
@@ -775,12 +849,12 @@ const PipelineRenderer = {
     if(!this.endpoint) throw new Error("not_configured");
     const base=this.endpoint.replace(/\/$/,"");
     const eff=Object.assign({},spec,{look:Object.assign({},spec.look,spec.overrides)});
-    const r=await fetch(base+"/jobs",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(eff),signal});
+    const r=await fetchT(base+"/jobs",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(eff),signal});
     if(!r.ok) throw new Error("pipeline_"+r.status);
     const {job_id}=await r.json();
     for(;;){
       await sleep(5000,signal);
-      const q=await fetch(base+"/jobs/"+encodeURIComponent(job_id),{signal}); if(!q.ok) throw new Error("pipeline_"+q.status);
+      const q=await fetchT(base+"/jobs/"+encodeURIComponent(job_id),{signal}); if(!q.ok) throw new Error("pipeline_"+q.status);
       const st=await q.json(); onProgress?.(st);
       if(st.status==="done") return {kind:"video",src:new URL(st.result.src,base+"/").href,poster:st.result.poster?new URL(st.result.poster,base+"/").href:null};
       if(st.status==="failed") throw new Error(st.error||"render_failed");
@@ -1222,7 +1296,7 @@ function syncDials(){
 }
 for(const d of DIALS){ $(d.id).addEventListener("input",e=>{ const s=state.current; if(!s) return; s.overrides[d.key]=d.fromUI(+e.target.value); afterTune() }) }
 $("dStyle").addEventListener("change",e=>{const s=state.current;if(!s)return;const v=e.target.value;s.overrides.style=v;s.overrides.saturation={natural:.72,mono:0,noir:0,sepia:0,vhs:.85,vivid:1.35,pastel:.6}[v];afterTune()});
-function afterTune(){ if(!$("clip").hidden) showView("live"); syncDials(); state.renderer?.update?.(state.current); showSpec(); }
+function afterTune(){ if(!$("clip").hidden) showView("live"); syncDials(); state.renderer?.update?.(state.current); showSpec(); if(!state.current?._example) saveJournal() }
 
 function showSpec(){ const s=state.current; if(!s) return; const {read_by,...rest}=s; $("specOut").textContent=JSON.stringify(Object.assign({},rest,{look:Object.assign({},s.look,s.overrides)}),null,2); $("readBy").textContent= s.read_by==="claude"?"Scenes and prompt were read by Claude; the look comes from your own words.":"Read on this device from keywords." }
 $("copySpec").addEventListener("click",()=>{ const txt=$("specOut").textContent; navigator.clipboard?.writeText(txt).then(()=>toast("Spec copied"),()=>{selectText($("specOut"));toast("Selected. Copy it with your keyboard.")}) ?? (selectText($("specOut")),toast("Selected. Copy it with your keyboard.")) });
@@ -1243,7 +1317,6 @@ async function showDream(spec,{scroll}={}){
   showView(spec._video?"video":"live");
   if(!spec._video && !spec._rendering) startPipeline(spec);
   renderJournal();
-  if(scroll && (spec._example || matchMedia("(max-width: 919px)").matches)) $("result").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
 }
 function showView(v){
   const s=state.current, vid=$("clip"), cv=$("stage"); const useVid=v==="video"&&s?._video;
@@ -1283,7 +1356,7 @@ document.querySelectorAll("[data-fb]").forEach(b=>b.addEventListener("click",()=
 
 /* --- journal --- */
 function renderJournal(){
-  const el=$("journal"); el.textContent="";
+  const el=$("journal"); el.textContent=""; $("jCount").textContent=state.journal.length||""; saveJournal();
   if(!state.journal.length){ const d=document.createElement("p"); d.className="journal-empty"; d.textContent="No nights yet. Tell the log a dream and it lands here."; el.appendChild(d); el.style.display="block"; return }
   el.style.display="";
   for(const e of state.journal){
@@ -1294,22 +1367,36 @@ function renderJournal(){
     const t=document.createElement("span"); t.className="t"; t.textContent=e.title;
     const s=document.createElement("span"); s.className="s"; s.textContent=e.summary;
     m.append(tag,t,s); b.append(img,m);
-    b.addEventListener("click",()=>showDream(e,{scroll:true}));
+    b.addEventListener("click",()=>go({screen:"dream",id:e.id}));
     el.appendChild(b);
   }
 }
 function captureThumb(e){ setTimeout(()=>{ if(state.current===e){ try{ e._thumb=$("stage").toDataURL("image/jpeg",.75); renderJournal() }catch(_){} } },1400) }
+
+/* --- journal kept on this device (localStorage). Photos are never stored. --- */
+const JKEY="nightreels.journal.v1";
+function loadJournal(){ try{ const a=JSON.parse(localStorage.getItem(JKEY)||"[]"); return Array.isArray(a)?a.filter(e=>e&&e.id&&e.input):[] }catch(_){ return [] } }
+let _saveT=0;
+function saveJournal(){ clearTimeout(_saveT); _saveT=setTimeout(()=>{
+  const pack=list=>JSON.stringify(list.slice(0,100).map(e=>{ const o={}; for(const k in e){ if(k[0]!=="_"||k==="_thumb"||k==="_video") o[k]=e[k] } return o }));
+  try{ localStorage.setItem(JKEY,pack(state.journal)) }
+  catch(_){ try{ localStorage.setItem(JKEY,pack(state.journal.map((e,i)=>i<10?e:Object.assign({},e,{_thumb:undefined})))) }catch(__){} }
+},250) }
+$("clearJournal").addEventListener("click",async()=>{
+  if(!state.journal.length){ toast("The journal is already empty"); return }
+  if(!await askConfirm({title:"Clear the journal?",body:"This removes every night saved on this device. It can't be undone.",ok:"Clear journal"})) return;
+  state.journal=[]; renderJournal(); toast("Journal cleared") });
 
 /* --- visualise --- */
 $("goBtn").addEventListener("click",async()=>{
   const text=$("dreamText").value.trim(); if(!text) return;
   if(state.dictation&&state.listening){ try{await state.dictation.stop()}catch(_){} }
   const spec=buildSpec(text,state.inputMode,hashStr(text+Date.now()));
-  state.journal.unshift(spec);
-  await showDream(spec,{scroll:true}); captureThumb(spec);
+  state.journal.unshift(spec); renderJournal();
+  await go({screen:"dream",id:spec.id}); captureThumb(spec);
   if(state.sample && $("claudeToggle").checked){
     $("readingBar").hidden=false; $("readingText").textContent="Claude is reading your dream closely…";
-    try{ const c=await claudeRead(state.sample,spec); const merged=mergeClaude(spec,c); const idx=state.journal.indexOf(spec); if(idx>=0) state.journal[idx]=merged; if(state.current===spec){ merged.overrides=spec.overrides; await showDream(merged); captureThumb(merged)} }
+    try{ const c=await claudeRead(state.sample,spec); const merged=mergeClaude(spec,c); const idx=state.journal.indexOf(spec); if(idx>=0) state.journal[idx]=merged; if(state.current===spec){ merged.overrides=spec.overrides; await showDream(merged); captureThumb(merged)} renderJournal() }
     catch(e){ if(e&&e.code==="not_granted"){ $("claudeToggleWrap").hidden=true; state.sample=null } $("readingText").textContent="Read on this device instead."; setTimeout(()=>$("readingBar").hidden=true,1800); return }
     $("readingBar").hidden=true;
   }
@@ -1411,7 +1498,9 @@ function renderPeople(){
 }
 function afterPeople(msg){ renderPeople(); const s=state.current; if(s){ relinkPeople(s); state.renderer?.update?.(s); renderWho(s); showSpec(); $("transcript").innerHTML=highlight(s.input.transcript,s.cues) } if(msg) toast(msg) }
 $("addPerson").addEventListener("click",()=>{ state.roster.push({id:"p_"+(++state.pid),name:"",aliases:"",relation:"other",minor:false,photo:null,consent:false}); renderPeople(); const ins=$("peopleGrid").querySelectorAll(".pcard input[type=text]"); ins[ins.length-2]?.focus() });
-$("forgetPhotos").addEventListener("click",()=>{ state.self.photo=null; for(const p of state.roster){p.photo=null;p.consent=false} FACE_IMG.clear(); afterPeople("All photos forgotten") });
+$("forgetPhotos").addEventListener("click",async()=>{
+  if(!await askConfirm({title:"Forget all photos?",body:"Every face you added leaves this page. People stay listed by name.",ok:"Forget photos"})) return;
+  state.self.photo=null; for(const p of state.roster){p.photo=null;p.consent=false} FACE_IMG.clear(); afterPeople("All photos forgotten") });
 const ID_LABEL={known_clear:"face clear",known_different:"different face, still them",known_unclear:"face won't come into focus",obscured:"face hidden",stranger:"stranger",self:"you"};
 function renderWho(s){
   const el=$("whoIn"); el.textContent=""; const ps=s.people||[];
@@ -1446,7 +1535,9 @@ function drawFace(x,hx,hy,r,face,color){
 function boot(){
   EXAMPLES.forEach((t,i)=>{ const s=buildSpec(t,"text",hashStr("example"+i)); s._example=true; s._name=EXAMPLE_NAMES[i]; state.examples.push(s) });
   Promise.all(state.examples.map(async e=>{ const v=await PipelineRenderer.lookup(e); if(v) e._video=v })).then(renderExamples);
+  state.journal=loadJournal();
   updateLive(); setupVoice(); renderPeople(); renderJournal();
+  Router.start();
 }
 /* --- example dreams: behind the button at the bottom --- */
 function renderExamples(){
@@ -1460,9 +1551,9 @@ function renderExamples(){
     const q=document.createElement("blockquote"); q.textContent=EXAMPLES[i];
     const row=document.createElement("div"); row.className="row";
     const watch=document.createElement("button"); watch.type="button"; watch.className="ghost"; watch.textContent=e._video?"Watch the reel":"Watch the preview";
-    watch.addEventListener("click",()=>showDream(e,{scroll:true}));
+    watch.addEventListener("click",()=>go({screen:"dream",id:e.id}));
     const use=document.createElement("button"); use.type="button"; use.className="ghost"; use.textContent="Use these words";
-    use.addEventListener("click",()=>{ $("dreamText").value=EXAMPLES[i]; state.inputMode="text"; updateLive(); $("dreamText").focus(); $("dreamText").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"}) });
+    use.addEventListener("click",async()=>{ $("dreamText").value=EXAMPLES[i]; state.inputMode="text"; updateLive(); await go({screen:"log"}); $("dreamText").focus() });
     row.append(watch,use); body.append(t,q,row); card.append(img,body); el.appendChild(card);
   });
 }
@@ -1473,8 +1564,79 @@ async function thumbExamples(){
   }
   renderExamples();
 }
-$("exToggle").addEventListener("click",()=>{ const open=$("exToggle").getAttribute("aria-expanded")!=="true";
-  $("exToggle").setAttribute("aria-expanded",String(open)); $("exPanel").hidden=!open; if(open) thumbExamples() });
+
+/* =====================================================================
+   ROUTER — one page, hash routes: #/  #/dream/<id>  #/journal  #/people  #/examples
+   Every screen change and every dialog adds one history entry; Back (browser,
+   gesture or the on-screen button) steps back through them. No page loads.
+   ===================================================================== */
+const SCREENS=["log","dream","journal","people","examples"];
+function parseRoute(h){ const [a,b]=String(h||"").replace(/^#\/?/,"").split("/");
+  if(a==="dream"&&b) return {screen:"dream",id:decodeURIComponent(b)}; return {screen:SCREENS.includes(a)&&a!=="dream"?a:"log"} }
+function routeHash(r){ return r.screen==="log"?"#/":r.screen==="dream"?"#/dream/"+encodeURIComponent(r.id):"#/"+r.screen }
+const Router={depth:0,cur:null,scroll:new Map(),
+  hist(kind,st,h){ try{ history[kind](st,"",h); return true }catch(_){ return false } },
+  start(){
+    try{ history.scrollRestoration="manual" }catch(_){}
+    const want=parseRoute(location.hash);
+    this.hist("replaceState",{nr:1,depth:0},"#/"); this.cur={screen:"log"}; this.depth=0;
+    addEventListener("popstate",e=>this.onPop(e));
+    return want.screen==="log"?render({screen:"log"}):go(want);
+  },
+  onPop(e){
+    if(Modal.open){ Modal.close(); this.depth=e.state?.depth??Math.max(0,this.depth-1); return }
+    const st=e.state&&e.state.nr?e.state:null;
+    this.depth=st?st.depth:this.depth+1;            // a typed-in hash counts as a step forward
+    if(!st) this.hist("replaceState",{nr:1,depth:this.depth},location.hash);
+    render(parseRoute(location.hash),{restore:true});
+  }
+};
+async function go(r,{replace}={}){
+  const h=routeHash(r);
+  if(!replace && Router.cur && routeHash(Router.cur)===h) return render(r);   // same screen: no duplicate entry
+  Router.scroll.set(Router.depth,scrollY);
+  if(replace) Router.hist("replaceState",{nr:1,depth:Router.depth},h);
+  else if(Router.hist("pushState",{nr:1,depth:Router.depth+1},h)) Router.depth++;
+  return render(r);
+}
+function goBack(){ if(Router.depth>0) history.back(); else go({screen:"log"},{replace:true}) }
+function findDream(id){ return state.journal.find(e=>e.id===id)||state.examples.find(e=>e.id===id)||null }
+async function render(r,{restore}={}){
+  if(r.screen==="dream"){ const spec=findDream(r.id);
+    if(!spec){ toast("That dream isn't on this device"); return go({screen:"log"},{replace:true}) } }
+  const leaving=Router.cur?.screen; Router.cur=r;
+  document.body.dataset.screen=r.screen;
+  document.querySelectorAll(".screen").forEach(el=>el.hidden=el.dataset.screen!==r.screen);
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.go===r.screen?"page":"false"));
+  $("backBtn").hidden=r.screen==="log";
+  if(leaving==="dream"&&r.screen!=="dream"){ $("clip").pause(); state.renderer?.setPaused?.(true) }
+  const y=restore?(Router.scroll.get(Router.depth)||0):0;
+  let p=null;
+  if(r.screen==="dream"){ const spec=findDream(r.id);
+    if(spec!==state.current) p=showDream(spec);
+    else { if(!state.paused) state.renderer?.setPaused?.(false); if(!$("clip").hidden) $("clip").play().catch(()=>{}) } }
+  if(r.screen==="examples") thumbExamples();
+  if(r.screen==="journal") renderJournal();
+  requestAnimationFrame(()=>scrollTo(0,y));
+  if(p) await p;
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go({screen:b.dataset.go})));
+$("backBtn").addEventListener("click",goBack);
+
+/* --- confirm dialog: opening it adds a history entry, so Back closes it --- */
+const Modal={open:false,result:false,resolve:null,pushed:false,
+  close(){ if(!this.open) return; this.open=false; const d=$("dlg"); if(d.open) d.close(); const r=this.resolve; this.resolve=null; r&&r(this.result) }};
+function askConfirm({title,body,ok}){
+  return new Promise(res=>{ $("dlgT").textContent=title; $("dlgB").textContent=body; $("dlgOk").textContent=ok;
+    Modal.open=true; Modal.result=false; Modal.resolve=res;
+    Modal.pushed=Router.hist("pushState",{nr:1,depth:Router.depth+1,modal:true},location.hash); if(Modal.pushed) Router.depth++;
+    $("dlg").showModal(); $("dlgNo").focus() });
+}
+function finishModal(v){ Modal.result=v; if(Modal.pushed) history.back(); else Modal.close() }
+$("dlgOk").addEventListener("click",()=>finishModal(true));
+$("dlgNo").addEventListener("click",()=>finishModal(false));
+$("dlg").addEventListener("cancel",e=>{ e.preventDefault(); finishModal(false) });
+
 boot();
 
 /* =====================================================================
@@ -1545,7 +1707,16 @@ boot();
 
 /* --- installable app: service worker (only where the page is served as a site, e.g. GitHub Pages) --- */
 if("serviceWorker" in navigator && /^https:$|^http:$/.test(location.protocol) && !/claude\.(ai|site)$|claudeusercontent|anthropic/.test(location.hostname)){
-  addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{}) });
+  let tapped=false;
+  const offer=w=>{ if(!w||!navigator.serviceWorker.controller) return; const b=$("updateBar"); b.hidden=false;
+    b.onclick=()=>{ tapped=true; b.hidden=true; w.postMessage({type:"SKIP_WAITING"}) } };
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(tapped) location.reload() });
+  navigator.serviceWorker.register("sw.js",{scope:"./",updateViaCache:"none"}).then(reg=>{
+    offer(reg.waiting);
+    reg.addEventListener("updatefound",()=>{ const w=reg.installing; w&&w.addEventListener("statechange",()=>{ if(w.state==="installed") offer(w) }) });
+    const check=()=>{ if(navigator.onLine) reg.update().catch(()=>{}) };
+    document.addEventListener("visibilitychange",()=>{ if(!document.hidden) check() }); setInterval(check,30*60*1000);
+  }).catch(()=>{});
 }
 </script>
 

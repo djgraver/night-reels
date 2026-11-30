@@ -6,7 +6,7 @@ where your attention was.
 
 ![The fog dial: the same night beach at fog 0.10, 0.35, 0.60 and 0.85](docs/images/fog-dial-beach.jpg)
 
-**Try it:** https://djgraver.github.io/night-reels/ (the app, served from `index.html` by GitHub Pages). It installs as an app: "Install" in Chrome or Edge, or Share → Add to Home Screen on iPhone.
+**Try it:** https://djgraver.github.io/night-reels/ (the app, served from `index.html` by GitHub Pages). It installs as an app and works fully offline once opened: "Install" in Chrome or Edge, or Share → Add to Home Screen on iPhone.
 
 **Live prototypes**
 
@@ -16,7 +16,7 @@ where your attention was.
 | Reel (rendered example dreams, review page) | https://claude.ai/artifact/QoCHGXEDmG7smUAy9FYo4o |
 | Atlas (dream-look research report) | https://claude.ai/artifact/RC5rDxfZ1FCWftMbTuckbX |
 
-Current version: **v4** (see [`CHANGELOG.md`](CHANGELOG.md)).
+Current version: **v5** (see [`CHANGELOG.md`](CHANGELOG.md)).
 
 ## How it fits together
 
@@ -29,7 +29,7 @@ Current version: **v4** (see [`CHANGELOG.md`](CHANGELOG.md)).
 | Folder | What's in it |
 |---|---|
 | [`index.html`](index.html) | The app: one self-contained HTML page (journal, voice dictation, People panel, spec builder, canvas fog preview). GitHub Pages serves it at the repo's Pages URL. |
-| [`manifest.webmanifest`](manifest.webmanifest), [`sw.js`](sw.js), [`icons/`](icons) | What makes the page an installable app: name, colours, icons, and an offline cache of the app shell. |
+| [`manifest.webmanifest`](manifest.webmanifest), [`sw.js`](sw.js), [`icons/`](icons), [`fonts/`](fonts) | What makes the page an installable, offline-first app: name, colours, icons, self-hosted fonts, and a service worker that precaches every file. When you add a file the app loads, add it to `PRECACHE` in `sw.js` and bump `CACHE`. |
 | [`renders/`](renders) | Pre-rendered clips for the app's three example dreams, listed in `renders/index.json`. |
 | [`docs/`](docs) | [`dream-spec.md`](docs/dream-spec.md), the app → renderer hand-off format, and example images. |
 | [`render/`](render) | The `dreamrender` Python pipeline: parsing, content rating, Blender scenes, stylizer, clip assembly, faces prototype, job server. Its own [README](render/README.md) has the detail. |
