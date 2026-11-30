@@ -129,6 +129,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .scene-pill[aria-current="true"]{color:var(--night);background:var(--mist);border-color:var(--mist)}
 
 .dials{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.stages{margin:0;display:flex;flex-direction:column;gap:6px}
+.stages img{width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--line)}
+.stages figcaption{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .dial{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .dial label{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between;gap:6px}
 .dial output{color:var(--mist);font-variant-numeric:tabular-nums}
@@ -278,6 +281,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
       </div>
       <div class="reading-bar" id="readingBar" hidden><span class="spinner"></span><span id="readingText">Claude is reading your dream…</span></div>
       <div class="row" id="viewSwitch" hidden><button class="ghost" type="button" id="vRendered" aria-pressed="true">Rendered video</button><button class="ghost" type="button" id="vPreview" aria-pressed="false">Live preview</button></div>
+      <figure class="stages" id="stagesFig" hidden><img id="stagesImg" alt="The same moment at each stage: what you described, made strange, then as remembered" loading="lazy"><figcaption><span>1 What you described</span><span>2 Made strange</span><span>3 As remembered</span></figcaption></figure>
       <div class="scenes" id="scenes" aria-label="Scenes"></div>
       <div id="whoWrap" hidden><p class="eyebrow" style="margin-bottom:8px">Who was there</p><div class="whoin" id="whoIn"></div></div>
 
@@ -289,6 +293,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
           <div class="dial"><label for="dTone">Fog colour <output id="oTone"></output></label><input type="range" id="dTone" min="0" max="100" step="1"><span class="why" id="wTone"></span></div>
           <div class="dial"><label for="dGrain">Grain <output id="oGrain"></output></label><input type="range" id="dGrain" min="0" max="100" step="1"><span class="why" id="wGrain"></span></div>
           <div class="dial"><label for="dSmear">Echo <output id="oSmear"></output></label><input type="range" id="dSmear" min="0" max="85" step="1"><span class="why" id="wSmear"></span></div>
+          <div class="dial"><label for="dWeird">Strangeness <output id="oWeird"></output></label><input type="range" id="dWeird" min="0" max="100" step="1"><span class="why" id="wWeird"></span></div>
           <div class="dial"><label for="dStyle">Style</label>
             <select id="dStyle">
               <option value="natural">Natural, muted</option><option value="mono">Black &amp; white</option><option value="noir">Noir</option>
@@ -373,6 +378,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
        style: natural|mono|noir|sepia|vhs|vivid|pastel,
        saturation: 0..1.5, tint: "#rrggbb"|null,
        light: night|dusk|dawn|day|overcast|underwater|interior
+       weird: 0..1         // stage 2 strangeness: how far the render drifts from the literal scene (default from the words)
      },
      mood: [ "fear"|"calm"|"sad"|"joy"|"uncanny"|"longing" ],
      scenes: [ { text, setting, elements[], light, motion, duration_s } ],
@@ -564,7 +570,7 @@ function buildSpec(text, mode, seed){
     input:{mode,transcript:t},
     title,
     summary: t.length>140? t.slice(0,137).trim()+"…" : t,
-    look:{fog:+fog.toFixed(2),fps,grain:+grain.toFixed(2),echo:+echo.toFixed(2),vignette:0.55,style,saturation,tint,light:dominantLight},
+    look:{fog:+fog.toFixed(2),fps,grain:+grain.toFixed(2),echo:+echo.toFixed(2),vignette:0.55,style,saturation,tint,light:dominantLight,weird:+weirdOf(t,hi>lo).toFixed(2)},
     mood,
     scenes,
     cues:cues.map(c=>({kind:c.kind,phrase:c.phrase,effect:c.effect,value:c.value,at:c.at})),
@@ -762,7 +768,7 @@ const PipelineRenderer = {
   endpoint:null,
   async lookup(spec){
     try{ const r=await fetch(this.manifest,{cache:"no-store"}); if(!r.ok) return null; const m=await r.json();
-      const hit=m[spec.id]||m["t_"+hashStr(spec.input.transcript).toString(36)]; return hit&&hit.src?{kind:"video",src:hit.src,poster:hit.poster||null}:null }catch(_){ return null }
+      const hit=m[spec.id]||m["t_"+hashStr(spec.input.transcript).toString(36)]; return hit&&hit.src?{kind:"video",src:hit.src,poster:hit.poster||null,stages:hit.stages||null}:null }catch(_){ return null }
   },
   async render(spec,{onProgress,signal}={}){
     const pre=await this.lookup(spec); if(pre) return pre;
@@ -1183,6 +1189,11 @@ function highlight(text,cues){
   return out+esc(text.slice(i));
 }
 
+/* --- strangeness (stage 2 of the renderer): from the dreamer's own words, same word lists as render/dreamrender/weird.py --- */
+const WEIRD_UP=["weird","strange","bizarre","surreal","didn't make sense","made no sense","nonsense","impossible","crazy","trippy","random","kept changing","turned into","morphed","somehow","for some reason","nightmare","melting"];
+const WEIRD_DOWN=["like real life","real life","normal","realistic","crystal clear","lucid","exactly like","ordinary","just like"];
+function weirdWords(t){ t=(t||"").toLowerCase().replace(/’/g,"'"); return WEIRD_UP.concat(WEIRD_DOWN).filter(w=>t.includes(w)) }
+function weirdOf(t,clear){ t=(t||"").toLowerCase().replace(/’/g,"'"); let w=0.45; for(const c of WEIRD_UP) if(t.includes(c)) w+=0.12; for(const c of WEIRD_DOWN) if(t.includes(c)) w-=0.15; if(clear) w-=0.1; return Math.min(0.95,Math.max(0.05,w)) }
 /* --- dials --- */
 const DIALS=[
   {id:"dFog",key:"fog",o:"oFog",w:"wFog",toUI:v=>Math.round(v*100),fromUI:v=>v/100,fmt:v=>Math.round(v*100)+"%"},
@@ -1190,6 +1201,7 @@ const DIALS=[
   {id:"dTone",key:"fog_tone",o:"oTone",w:"wTone",toUI:v=>Math.round((v??.5)*100),fromUI:v=>v/100,fmt:v=>{v=v??.5;return v<.35?"pale":v>.65?"smoke":"scene"}},
   {id:"dGrain",key:"grain",o:"oGrain",w:"wGrain",toUI:v=>Math.round(v*100),fromUI:v=>v/100,fmt:v=>Math.round(v*100)+"%"},
   {id:"dSmear",key:"echo",o:"oSmear",w:"wSmear",toUI:v=>Math.round(v*100),fromUI:v=>v/100,fmt:v=>Math.round(v*100)+"%"},
+  {id:"dWeird",key:"weird",o:"oWeird",w:"wWeird",toUI:v=>Math.round((v??.45)*100),fromUI:v=>v/100,fmt:v=>{v=v??.45;return v<.25?"almost real":v<.6?"dreamlike":"very strange"}},
 ];
 function reasonFor(key,spec){
   const cl=spec.cues.filter(c=>c.kind==="clarity"); const st=spec.cues.filter(c=>c.kind==="style"&&!String(c.value).startsWith("tint"));
@@ -1199,6 +1211,7 @@ function reasonFor(key,spec){
   if(key==="fog_tone") return "Pale mist ↔ black smoke";
   if(key==="grain") return spec.look.style==="vhs"?"Tape noise":"Film grain";
   if(key==="echo") return spec.look.echo>=.5?"Slowed, frames linger":"Frames bleed into each other";
+  if(key==="weird"){ const w=weirdWords(spec.input.transcript); return w.length?"You said “"+w[0]+"”":"How far the scene drifts from what you described" }
   return "";
 }
 function syncDials(){
@@ -1237,6 +1250,7 @@ function showView(v){
   $("viewSwitch").hidden=!s?._video;
   $("vRendered").setAttribute("aria-pressed",String(!!useVid)); $("vPreview").setAttribute("aria-pressed",String(!useVid));
   vid.hidden=!useVid; cv.hidden=!!useVid; $("player").classList.toggle("has-video",!!useVid); $("sceneCaption").parentElement.hidden=!!useVid;
+  const st=useVid&&s._video.stages; $("stagesFig").hidden=!st; if(st&&$("stagesImg").getAttribute("src")!==st) $("stagesImg").src=st;
   if(useVid){ if(vid.getAttribute("src")!==s._video.src){ vid.src=s._video.src; if(s._video.poster) vid.poster=s._video.poster } vid.style.filter=""; vid.play().catch(()=>{}); $("recLabel").textContent="Rendered by pipeline"; $("fpsLabel").textContent=(s.look.fps)+" fps" }
   else { vid.pause(); $("recLabel").textContent=state.paused?"Paused":"Placeholder preview"; syncDials() }
 }

@@ -1,0 +1,183 @@
+{
+ "note": "Hand-scored against dreams.json 'expect' lists by looking at the renders. v3 = the renderer before v4 (app-spec path for the three app examples, text path for the rest). v4 = the full three-stage pipeline, scored on the stage-1 frames (what was drawn), at 960x540, 10 frames a shot, seed 1.",
+ "v3": {
+  "hallway": [
+   1,
+   0,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1
+  ],
+  "noir": [
+   1,
+   1,
+   1,
+   0,
+   0,
+   1
+  ],
+  "field": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "exam": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "kitchen": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "bridge": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "wedding": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "dog": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "plane": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "lift": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "v4": {
+  "hallway": [
+   1,
+   0,
+   1,
+   0,
+   1,
+   0,
+   1,
+   1
+  ],
+  "noir": [
+   1,
+   1,
+   1,
+   1,
+   0,
+   1
+  ],
+  "field": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "exam": [
+   1,
+   1,
+   0,
+   1,
+   1,
+   1,
+   1,
+   0,
+   1
+  ],
+  "kitchen": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0
+  ],
+  "bridge": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "wedding": [
+   1,
+   1,
+   0,
+   1,
+   1,
+   1,
+   1
+  ],
+  "dog": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "plane": [
+   1,
+   1,
+   0,
+   1,
+   1,
+   1
+  ],
+  "lift": [
+   1,
+   0,
+   1,
+   1,
+   0,
+   1
+  ]
+ }
+}

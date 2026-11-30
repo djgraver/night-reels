@@ -16,14 +16,14 @@ where your attention was.
 | Reel (rendered example dreams, review page) | https://claude.ai/artifact/QoCHGXEDmG7smUAy9FYo4o |
 | Atlas (dream-look research report) | https://claude.ai/artifact/RC5rDxfZ1FCWftMbTuckbX |
 
-Current version: **v3** (see [`CHANGELOG.md`](CHANGELOG.md)).
+Current version: **v4** (see [`CHANGELOG.md`](CHANGELOG.md)).
 
 ## How it fits together
 
 ```
  you, half awake ──► index.html (app)  ──► dream spec v1 (JSON) ──► render/ pipeline ──► reel (mp4 + poster)
                      type or speak            look, scenes, people,     rate → mitigate → scenes →
-                     People panel             content_rating            dream fog → low-fps clip
+                     People panel             content_rating            1 literal → 2 weird → 3 dream fog → low-fps clip
 ```
 
 | Folder | What's in it |
@@ -34,6 +34,18 @@ Current version: **v3** (see [`CHANGELOG.md`](CHANGELOG.md)).
 | [`docs/`](docs) | [`dream-spec.md`](docs/dream-spec.md), the app → renderer hand-off format, and example images. |
 | [`render/`](render) | The `dreamrender` Python pipeline: parsing, content rating, Blender scenes, stylizer, clip assembly, faces prototype, job server. Its own [README](render/README.md) has the detail. |
 | [`research/`](research) | The reference dream-look renderer from the research report (the origin of the clarity dial). |
+
+## Three stages (v4)
+
+Every reel is made in three steps, and each is kept as its own picture so you can see what each one did:
+
+1. **What you described.** The people, the place, the things and what everyone was doing, built literally and at
+   real scale ("my teacher was a giant cat in a suit" gets a teacher in a suit with a cat's head, in a classroom).
+2. **Made strange.** One strangeness dial, set from your words, bends that scene: things too big or repeated,
+   floating, a leaning horizon, a stretching room, melting or mirrored edges. The subject stays readable.
+3. **As remembered.** Fog, memory colour and the low frame rate below.
+
+![The three stages for each audit dream](docs/images/stages.jpg)
 
 ## The clarity / fog model
 

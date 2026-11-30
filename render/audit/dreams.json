@@ -1,0 +1,22 @@
+[
+ {"id": "hallway", "text": "I was in my grandmother's house but the hallway kept getting longer and longer. There was a door at the end with warm light coming under it and I couldn't reach it. Everything was hazy, I can't remember her face. Then suddenly I was outside by the sea at night and the moon was huge.",
+  "expect": ["place:house hallway", "person:grandmother", "thing:door", "thing:warm light under door", "action:hallway stretching", "action:reaching/unable to reach", "place:sea at night", "thing:huge moon"]},
+ {"id": "noir", "text": "It was all in black and white, like an old film. I was walking through the city at night in the rain and someone was following me. I started running down the street. Then I was falling, just falling, really slowly.",
+  "expect": ["place:city street at night", "thing:rain", "person:someone following", "action:walking", "action:running", "action:falling slowly"]},
+ {"id": "field", "text": "Crystal clear, really vivid, like real life. I was standing in a field of tall grass at sunset with birds flying over, and my dad was far away waving at me. It was so calm and warm.",
+  "expect": ["place:field of tall grass", "thing:sunset", "thing:birds", "person:dad", "action:dad waving", "action:standing"]},
+ {"id": "exam", "text": "I was back at my old school sitting a maths exam I hadn't studied for. My teacher was a giant cat in a suit. Then my teeth started falling out into my hands.",
+  "expect": ["place:school classroom", "thing:desk", "thing:exam paper", "person:teacher", "thing:giant cat", "thing:suit", "action:sitting", "action:teeth falling out", "thing:hands"]},
+ {"id": "kitchen", "text": "I was in the kitchen with my mum making pancakes. Then the kitchen started filling with water and fish were swimming around the table.",
+  "expect": ["place:kitchen", "person:mum", "thing:pancakes", "action:cooking", "thing:water rising", "thing:fish", "thing:table", "action:fish swimming"]},
+ {"id": "bridge", "text": "My sister and I were driving a red car across a huge bridge. The bridge turned into a river and suddenly we were in a little boat.",
+  "expect": ["person:sister", "thing:red car", "action:driving", "thing:huge bridge", "action:bridge turns into river", "thing:river", "thing:small boat"]},
+ {"id": "wedding", "text": "I was at a wedding in a big hall and everyone was dancing. My ex was there in a blue dress and the cake was on fire but nobody noticed.",
+  "expect": ["place:wedding hall", "person:crowd", "action:dancing", "person:ex", "thing:blue dress", "thing:cake", "thing:fire"]},
+ {"id": "dog", "text": "I was in a supermarket and all the shelves were full of clocks. A black dog was following me down the aisle.",
+  "expect": ["place:supermarket aisle", "thing:shelves", "thing:many clocks", "thing:black dog", "action:dog following"]},
+ {"id": "plane", "text": "I was on a plane and the pilot was my boss. We landed in a desert with pyramids and the sky was green.",
+  "expect": ["place:plane cabin", "person:boss as pilot", "action:landing", "place:desert", "thing:pyramids", "thing:green sky"]},
+ {"id": "lift", "text": "I was in a lift that kept going up past the top floor and the doors opened into space. I could see the earth below me.",
+  "expect": ["place:lift", "action:rising", "thing:lift doors opening", "place:space", "thing:stars", "thing:earth"]}
+]

@@ -112,7 +112,109 @@ def run_multi(parts, outdir, frames=16, res=(960, 540), samples=32, skip_render=
     return m
 
 
-def run_app_spec(app, outdir, frames=16, res=(960, 540), samples=32, skip_render=False, use_llm=None):
+# =========================================================================== v4: three explicit stages
+#   1 literal   literal.py reads people, place, things and actions -> compose.py builds and renders them in Blender
+#   2 weird     weird.py: dream logic in the scene (giant, repeated, floating, leftover things, leaning horizon,
+#               stretching rooms) and in the image (bend, melt, mirror, smear, breathe, double, flatten),
+#               masked so the described content stays readable
+#   3 dreamlike stylize.py + animate.py: depth fog (pale to black, shifting with mood), soft focus, memory colour,
+#               low frame rate with held frames and echo. Content mitigations (mitigate.py) go on last.
+
+def render_shot(shot, outdir, frames, res, samples, seed=0, still=False):
+    os.makedirs(outdir, exist_ok=True)
+    sp = os.path.join(outdir, "shot.json")
+    json.dump(shot, open(sp, "w"), indent=1)
+    env = {**os.environ, "PYTHONPATH": HERE}
+    cmd = [sys.executable, "-m", "dreamrender.compose", sp, outdir, "--frames", str(frames),
+           "--res", f"{res[0]}x{res[1]}", "--samples", str(samples), "--seed", str(seed)] + (["--still"] if still else [])
+    subprocess.run(cmd, env=env, check=True, stdout=subprocess.DEVNULL if not os.environ.get("DREAM_VERBOSE") else None,
+                   stderr=subprocess.DEVNULL if not os.environ.get("DREAM_VERBOSE") else None)
+
+
+def _app_from_text(text):
+    return {"input": {"transcript": text}, "look": {}, "scenes": []}
+
+
+def run_stages(app: dict, outdir: str, frames=12, res=(960, 540), samples=32, use_llm=None, skip_render=False,
+               content=None, weird=None):
+    """Dream spec (or {"input": {"transcript": text}}) -> three stages per shot -> one clip. Rating gate is the caller's."""
+    from .literal import read_dream
+    from .weird import run as weird_plan, apply_image_ops
+    from .app_spec import from_app_spec_multi
+    from .rating import scene_mitigations
+    from .mitigate import veil_look
+    text = (app.get("input") or {}).get("transcript") or app.get("summary") or ""
+    seed = int(app.get("seed", 0) or 0) % 10_000
+    os.makedirs(outdir, exist_ok=True)
+    lit = read_dream(text, app if app.get("scenes") else None, use_llm=use_llm, seed=seed)
+    json.dump(lit.to_dict(), open(os.path.join(outdir, "literal.json"), "w"), indent=1)
+    # stage 3's look per shot comes from the same place it always has: the dreamer's own clarity / style / tone words
+    look_app = dict(app, scenes=[{"text": sh["text"], "duration_s": sh.get("duration_s", 6)} for sh in lit.shots])
+    looks = [(lk, d) for (_, lk, d) in from_app_spec_multi(look_app)]
+    base = parse(text)
+    w_in = weird if weird is not None else ({**(app.get("look") or {}), **(app.get("overrides") or {})}).get("weird")
+    shots2, img_ops, wreport = weird_plan(lit.shots, text, base.mood, base.clarity, w_in, seed)
+    json.dump(dict(shots=shots2, image_ops=img_ops, report=wreport), open(os.path.join(outdir, "weird.json"), "w"), indent=1)
+    manifests = []
+    for i, (shot, shot2) in enumerate(zip(lit.shots, shots2)):
+        sdir = os.path.join(outdir, f"s{i}")
+        look, dur = looks[min(i, len(looks) - 1)]
+        mits = scene_mitigations(content, i) if content else []
+        look = veil_look(look, mits)
+        s1 = os.path.join(sdir, "stage1_literal")          # the hero frame of the pure literal shot
+        s1w = os.path.join(sdir, "stage1_frames")          # all frames, with stage 2's scene layer built in
+        s2 = os.path.join(sdir, "frames")                  # stage 2 image layer on top (what stage 3 styles)
+        if not skip_render:
+            render_shot(shot, s1, frames, res, samples, seed + i, still=True)
+            render_shot(shot2, s1w, frames, res, samples, seed + i)
+        apply_image_ops(s1w, s2, img_ops, seed + i)
+        m = run(dict(shot2, seed=seed + i), look, sdir, frames, res, samples, dur, skip_render=True, frames_dir=s2)
+        save(os.path.join(sdir, "literal.jpg"), load_beauty(os.path.join(s1, "f000.png")))
+        hero = len([f for f in os.listdir(s2) if f.endswith(".png")]) // 2
+        save(os.path.join(sdir, "weird.jpg"), load_beauty(os.path.join(s2, f"f{hero:03d}.png")))
+        _triptych(sdir)
+        m["stages"] = dict(literal="literal.jpg", weird="weird.jpg", dream="dream.jpg", strip="stages.jpg")
+        if content:
+            m["mitigations_applied"] = post_scene(sdir, mits, look, seed=seed + i)
+            from .mitigate import apply_to_still
+            for f in ("literal.jpg", "weird.jpg", "stages.jpg"):
+                apply_to_still(os.path.join(sdir, f), mits, look, seed=seed + i)
+        manifests.append(m)
+    lst = os.path.join(outdir, "concat.txt")
+    with open(lst, "w") as f:
+        for i in range(len(lit.shots)):
+            f.write(f"file '{os.path.abspath(os.path.join(outdir, f's{i}', 'clip.mp4'))}'\n")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy",
+                    "-movflags", "+faststart", os.path.join(outdir, "clip.mp4")], check=True)
+    import shutil
+    for f in ("poster.jpg", "dream.jpg", "raw.jpg", "fog_dial.jpg", "literal.jpg", "weird.jpg", "stages.jpg"):
+        shutil.copy(os.path.join(outdir, "s0", f), os.path.join(outdir, f))
+    _stack([os.path.join(outdir, f"s{i}", "stages.jpg") for i in range(len(lit.shots))], os.path.join(outdir, "stages_all.jpg"))
+    m = dict(version=4, scenes=manifests, literal=dict(source=lit.source, coverage=lit.coverage), weird=wreport,
+             files=["clip.mp4", "poster.jpg", "dream.jpg", "literal.jpg", "weird.jpg", "stages.jpg", "stages_all.jpg", "literal.json", "weird.json"])
+    if content:
+        m["content_rating"] = {k: v for k, v in content.items() if k != "findings"}
+    json.dump(m, open(os.path.join(outdir, "manifest.json"), "w"), indent=2, default=str)
+    return m
+
+
+def _triptych(sdir):
+    ims = [cv2.imread(os.path.join(sdir, f)) for f in ("literal.jpg", "weird.jpg", "dream.jpg")]
+    h = 300
+    ims = [cv2.resize(im, (int(im.shape[1] * h / im.shape[0]), h)) for im in ims]
+    for im, lab in zip(ims, ("1 literal", "2 weird", "3 dream")):
+        cv2.putText(im, lab, (10, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 0), 4, cv2.LINE_AA)
+        cv2.putText(im, lab, (10, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (240, 240, 240), 1, cv2.LINE_AA)
+    cv2.imwrite(os.path.join(sdir, "stages.jpg"), np.concatenate(ims, 1), [cv2.IMWRITE_JPEG_QUALITY, 90])
+
+
+def _stack(paths, out):
+    ims = [cv2.imread(p) for p in paths if os.path.exists(p)]
+    if ims:
+        cv2.imwrite(out, np.concatenate(ims, 0), [cv2.IMWRITE_JPEG_QUALITY, 88])
+
+
+def run_app_spec(app, outdir, frames=12, res=(960, 540), samples=32, skip_render=False, use_llm=None, legacy=False, weird=None):
     """The gated entry point: rate -> abort, or veil + render + censor/cut. Raises ContentDeclined on abort."""
     from .rating import rate, apply_to_spec, scene_mitigations
     from .mitigate import veil_look
@@ -126,6 +228,8 @@ def run_app_spec(app, outdir, frames=16, res=(960, 540), samples=32, skip_render
         raise ContentDeclined(cr)
     safe = apply_to_spec(app, cr)
     json.dump(safe, open(os.path.join(outdir, "rated_spec.json"), "w"), indent=2)
+    if not legacy:
+        return run_stages(safe, outdir, frames, res, samples, use_llm=use_llm, skip_render=skip_render, content=cr, weird=weird)
     parts = [(sp, veil_look(lk, scene_mitigations(cr, i)), d) for i, (sp, lk, d) in enumerate(from_app_spec_multi(safe))]
     return run_multi(parts, outdir, frames, res, samples, skip_render, content=cr)
 
@@ -133,19 +237,31 @@ def run_app_spec(app, outdir, frames=16, res=(960, 540), samples=32, skip_render
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--text"); ap.add_argument("--app-spec"); ap.add_argument("--out", required=True)
-    ap.add_argument("--frames", type=int, default=24); ap.add_argument("--res", default="960x540")
+    ap.add_argument("--frames", type=int, default=12); ap.add_argument("--res", default="960x540")
     ap.add_argument("--samples", type=int, default=48); ap.add_argument("--duration", type=float, default=6.0)
     ap.add_argument("--seed", type=int); ap.add_argument("--skip-render", action="store_true")
     ap.add_argument("--rules-only", action="store_true", help="content rating without the Claude rater")
+    ap.add_argument("--legacy", action="store_true", help="v3 path: one template scene per dream, no stages 1-2")
+    ap.add_argument("--weird", type=float, help="stage 2 dial 0..1 (default: from the dream's words)")
     a = ap.parse_args()
     if a.app_spec:
         try:
             m = run_app_spec(json.load(open(a.app_spec)), a.out, a.frames, tuple(int(v) for v in a.res.split("x")),
-                             a.samples, a.skip_render, use_llm=False if a.rules_only else None)
+                             a.samples, a.skip_render, use_llm=False if a.rules_only else None, legacy=a.legacy, weird=a.weird)
         except ContentDeclined as e:
             print(json.dumps({"declined": True, "message": str(e), "reasons": e.rating["abort_reasons"]}))
             sys.exit(3)
         print(json.dumps({"scenes": len(m["scenes"]), "content": m.get("content_rating", {}).get("outcome")}))
+        return
+    if not a.legacy:
+        try:
+            m = run_app_spec({"input": {"transcript": a.text}, "scenes": [], "seed": a.seed or 0}, a.out, a.frames,
+                             tuple(int(v) for v in a.res.split("x")), a.samples, a.skip_render,
+                             use_llm=False if a.rules_only else None, weird=a.weird)
+        except ContentDeclined as e:
+            print(json.dumps({"declined": True, "message": str(e), "reasons": e.rating["abort_reasons"]}))
+            sys.exit(3)
+        print(json.dumps({"shots": len(m["scenes"]), "weird": m["weird"]["weird"], "content": m.get("content_rating", {}).get("outcome")}))
         return
     from .rating import rate, scene_mitigations
     from .mitigate import veil_look

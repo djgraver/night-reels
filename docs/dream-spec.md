@@ -18,7 +18,9 @@ Source of truth: `index.html` (repo root) (search "DREAM SPEC" and "RENDERER SEA
     "saturation": 0-1.5, "tint": "#rrggbb" | null,         // tint from colour words ("everything was red")
     "light": "night|dusk|dawn|day|overcast|underwater|interior",
     "fog_tone": 0-1,             // optional: 0 pale milk, 0.5 scene colour, 1 black smoke (app sends it only when the "Fog colour" dial is moved; also scenes[i].fog_tone)
-    "fog_timeline": [{"at":0-1,"fog":0-1,"tone":0-1}]  // optional, built by the pipeline from turns like "then the fog lifted"
+    "fog_timeline": [{"at":0-1,"fog":0-1,"tone":0-1}], // optional, built by the pipeline from turns like "then the fog lifted"
+    "weird": 0-1                 // v4: stage 2 strangeness. Default 0.45 from the words: "weird/strange/didn't make sense" up,
+                                 // "like real life/normal/crystal clear" down. The app's Strangeness dial overrides it.
   },
   "mood": ["fear","calm","sad","joy","uncanny","longing"],
   "scenes": [ { "text": "...", "setting": "corridor|room|water|city|forest|field|mountains|open|underwater",
@@ -51,7 +53,8 @@ The published artifact runs in a sandbox that can only load its own files: no fe
 So an HTTP endpoint can't be reached from the artifact itself. Two routes are wired in:
 
 1. **Pre-rendered clips (works today).** Publish clips beside the page and list them in `renders/index.json`:
-   `{ "<spec.id>" or "t_<fnv1a hash of transcript, base36>": { "src": "renders/<id>/clip.mp4", "poster": "renders/<id>/poster.jpg" } }`.
+   `{ "<spec.id>" or "t_<fnv1a hash of transcript, base36>": { "src": "renders/<id>/clip.mp4", "poster": "renders/<id>/poster.jpg", "stages": "renders/<id>/stages.jpg" } }`.
+   `stages` (v4, optional) is the three-stage strip (what you described, made strange, as remembered); the app shows it under the video.
    The three built-in examples have fixed ids: d_1pyxr9f (hallway → sea), d_1poy5kg (noir city chase → falling), d_1qiwynd (clear field at sunset).
    When a dream matches, the app shows the rendered video with a "Rendered video / Live preview" switch.
 2. **Async job API** (for a page hosted outside the sandbox): `POST {endpoint}/jobs` with the spec → `{job_id}`;
@@ -86,3 +89,17 @@ So an HTTP endpoint can't be reached from the artifact itself. Two routes are wi
 - Face-specific rating rules (agreed with the rating thread): an uploaded likeness is never used in sexual or violent-victim content
   (rater emits a `generic_face` mitigation naming the people id); photos of under-18s are never accepted.
 - Phrases about a face ("couldn't see his face", "can't remember her face") are people cues and no longer thicken the scene fog.
+
+## What the renderer reads from the spec (v4)
+
+The pipeline reads the **scenes** for content and the **look** for treatment:
+
+1. **Literal** (`render/dreamrender/literal.py`): each scene's `text` (or the transcript, split at changes of place and
+   at "turned into") becomes a shot with a place, the dreamer's action, people, animals, props, relations and events.
+   This is richer than `scenes[].setting/elements`, which stay as hints for the in-browser preview.
+2. **Weird** (`weird.py`): `look.weird` (or the default from the words).
+3. **Dreamlike** (`stylize.py`, `animate.py`): `look.fog`, `fps`, `grain`, `echo`, `vignette`, `style`, `saturation`,
+   `tint`, `fog_tone`, `fog_timeline`, exactly as before.
+
+The render's `manifest.json` adds `literal.coverage` (every phrase: drawn, approx or missing) and `weird` (the dial,
+why, and which scene and image effects ran), so the app can show "what we drew from your words".

@@ -1,6 +1,6 @@
 /* Night Reels service worker (v3). Keeps the app shell offline; works from the
    GitHub Pages subpath because every path is relative to this file's scope. */
-const VERSION = "night-reels-v3";
+const VERSION = "night-reels-v4";
 const SHELL = [
   "./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png",

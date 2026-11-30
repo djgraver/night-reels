@@ -2,6 +2,61 @@
 
 Turns a dream description into a dream-fogged still and a short low-framerate clip.
 
+## v4: three stages
+
+```
+dream text / app spec
+   │
+   ├─ rating.py      content gate (unchanged): abort, or mitigate. Nothing below runs on an aborted dream.
+   │
+   ├─ 1 LITERAL      what the dreamer described, at real scale
+   │    literal.py   dream -> shots (one per change of place / "turned into"), each with a place, the dreamer's action,
+   │                 people (who, clothes, colour, action, animal head), animals, props (colour, size, count, on fire,
+   │                 floating), relations (on, around, in my hands, following me) and events (stretching, filling with
+   │                 water, falling out, doors opening onto). Claude fills it when a key is set; the rules reader is the floor.
+   │                 Every phrase is logged as drawn / approx / missing (`coverage`), so the gaps are visible.
+   │    compose.py   builds it in Blender: the 9 hand-built places from scenes.py, a kit of 13 rooms (kitchen,
+   │                 classroom, supermarket aisle, wedding hall, plane cabin, lift...) and 9 open places (desert,
+   │                 space, river, bridge, park, snow, rooftop, sky over a town, underwater), posable clothed
+   │                 figures, 12 animals, 50+ props, a layout solver and a camera that follows the dreamer's action
+   │                 (walk, run, sit, fall, fly, follow the car you're in, look back at whoever is following you).
+   │                 Writes each entity's screen box per frame.
+   │
+   ├─ 2 WEIRD        weird.py, one dial `weird` 0..1 from the dreamer's words (look.weird overrides)
+   │                 scene layer: giant, multiply, float, residue (something from the last shot is still there),
+   │                 off_colour, tilt, stretch (dolly zoom). Never touches children or a colour the dreamer named.
+   │                 image layer: bend, melt, mirror, smear, breathe, double, flatten, masked by the entity boxes
+   │                 so the person or thing the dream is about stays readable.
+   │
+   └─ 3 DREAMLIKE    stylize.py + animate.py (as before): depth fog pale to black and shifting with the mood,
+                     attention island, soft focus, memory colour, styles, grain, low fps with holds and echo.
+                     Then mitigate.py's censor bars / reaction cuts.
+```
+
+Per shot (`out/<dream>/s<i>/`): `literal.jpg` (stage 1), `weird.jpg` (stage 2), `dream.jpg` (stage 3),
+`stages.jpg` (all three side by side), `clip.mp4`. Per dream: `literal.json`, `weird.json`, `stages_all.jpg`,
+the joined `clip.mp4`, and `manifest.json` with the coverage list and what stage 2 did.
+
+```
+python3 -m dreamrender.pipeline --text "I was in the kitchen with my mum making pancakes..." --out out/kitchen --rules-only
+python3 -m dreamrender.pipeline --app-spec app_examples/d_1pyxr9f.json --out out/d_1pyxr9f --weird 0.7
+python3 -m dreamrender.literal "My teacher was a giant cat in a suit"      # just the scene graph
+python3 -m dreamrender.compose shot.json out/x --still                     # just stage 1 for one shot
+python3 audit/run_all.py out/audit                                          # the 10 audit dreams, all stages
+python3 -m dreamrender.pipeline --text "..." --out out/old --legacy         # the v3 path (one template, no stages 1-2)
+```
+
+Cost at 960×540, 24 samples on CPU: about 25–45 s a frame, so a 10-frame shot (plus its stage-1 still) is 5–6 minutes
+and a two-shot dream about 8–10 minutes. Grass, hair and glass are slowest.
+A two-shot dream at 10 frames a shot takes 6–12 minutes on this 4-core CPU box.
+
+Honest limits of stage 1 here: the figures are posable mannequins, not people; faces stay blank unless faces.py
+puts a photo on them; anything outside the vocabulary (a giraffe, homework) is listed as missing rather than
+guessed. Production swaps compose.py for an image/video model prompted with the same scene graph (and uses the
+entity layout as a ControlNet-style guide); stages 2 and 3 stay as they are.
+
+## v3 and earlier
+
 ```
 dream text / app spec v1
    │
@@ -63,7 +118,7 @@ adds fog veils before rendering and censor bars / reaction-face cuts to each sce
 
 ```
 python3 -m dreamrender.rating --text "I was naked on the beach" --rules-only   # just the rating
-python3 -m pytest -q tests                                                      # 47 tests
+python3 -m pytest -q tests                                                      # 67 tests
 python3 rating_demo.py                                                          # demo clips -> out/rating_demo/
 ```
 Set `ANTHROPIC_API_KEY` (or `ant auth login`) to use the Claude rater; without it the rules rater runs alone.
