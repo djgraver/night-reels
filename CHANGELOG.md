@@ -2,6 +2,35 @@
 
 Night Reels versions are plain numbers: v1, v2, v3… Each version is pushed to `main`.
 
+## v8 — 2026-12-01
+
+- **The whole dream as a movie, made on your phone.** The app used to show one simple looping preview for any dream.
+  It now builds the same shot list as the v7 renderer, on the device: one shot per beat of the description, in order
+  (each sentence, each "then" or "suddenly", each change of place, each "turned into"), up to 12 shots, with nothing
+  dropped. Each shot is drawn as a stylised 2D scene of what you described: the place (33 kinds, from a gym or a
+  kitchen to a beach, a rooftop or flying over the city), the people (clothes, colour, what they're doing: waving,
+  running, swimming, cooking, a teacher with a cat's head), animals (a whale, a black dog chasing you, a ghost) and
+  things (a red moon, a sandcastle, a cup of tea on the counter). It works offline, with no computer attached.
+- **Continuity, like a film.** People and things stay put from shot to shot while you stay in the same place, "he"
+  and "she" point back to the right person, a room that floods stays flooded, someone who "turned into a fish" is the
+  fish from then on (with a dissolve), and later shots in the same place cut in closer or to a reverse angle.
+- **The three stages, shot by shot.** The status card now walks every shot through stage 1 (what you described),
+  stage 2 (made strange: things too big, repeated, floating, melting, left over from the last shot, a leaning frame,
+  rows drifting, with the subject kept readable) and stage 3 (the dream fog), showing "Shot 3 of 12 · Gym · whale"
+  as it goes, then plays the finished movie from the start. The fog can change per shot and darkens with a frightening
+  dream; what the dream was about stays a little clearer than the fog around it.
+- **Save as video.** A button under the player records the movie (title card, every shot with its words as
+  captions, end card) to an MP4 on iPhone Safari and Chrome, or WebM where MP4 isn't available. On a phone it opens
+  the share sheet (Save Video puts it in Photos); on a computer it downloads. It's recorded on the device as it
+  plays, never uploaded, and nothing is kept unless you save it. Photos are still never stored.
+- **Content rules on the device.** The renderer's rule rater (`rating.py`) is ported to the app and applied per
+  shot: M rating, PG when anyone is or may be under 18, a comical CENSORED bar for nudity or sex beyond bikini level,
+  a cut to your reaction face for blood, gore or a death, dark fog for horror past the rating, and no movie at all
+  (the dream stays in your journal as words) when children meet sexual or violent content.
+- The look (fog blur, black and white, sepia, colour) is now baked into the pixels instead of a CSS filter, so the
+  saved video looks exactly like the player. The shot pills under the player list every shot and jump to it.
+- New file `movie.js` (precached) and `tests/movie_test.js` (9 checks: `node tests/movie_test.js`). Service worker cache is now `night-reels-v8`.
+
 ## v7 — 2026-12-01
 
 - **The whole dream is rendered, like a film.** The renderer used to make at most four shots and squash everything that

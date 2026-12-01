@@ -125,6 +125,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .player{position:relative;border-radius:14px;overflow:hidden;background:#05060c;aspect-ratio:4/3;max-width:100%}
 .player canvas{display:block;width:100%;height:100%}
 .player.has-video{aspect-ratio:16/9}
+.player.recording .overlay-bottom,.player.recording .overlay-top{display:none}
+.movie-row{gap:10px}
+.movie-row .primary{padding:11px 16px;font-size:14px}
+.movie-row .note{flex:1 1 200px;font-size:13px;color:var(--dim)}
 .player video,.player img.result{display:block;width:100%;height:100%;object-fit:cover}
 .overlay-top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:8px;padding:10px 12px;pointer-events:none;
   font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.66);
@@ -360,7 +364,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
         <div class="overlay-bottom"><span id="sceneCaption"></span></div>
         <div class="idle-msg" id="idleMsg">Your dream plays here once you tell it.</div>
       </div>
-      <div class="row" id="viewSwitch" hidden><button class="ghost" type="button" id="vRendered" aria-pressed="true">Rendered video</button><button class="ghost" type="button" id="vPreview" aria-pressed="false">Live preview</button></div>
+      <div class="row movie-row" id="movieRow" hidden><button class="primary" type="button" id="saveMovie">Save as video</button><p class="note" id="movieNote" role="status" aria-live="polite">The whole dream, start to finish. Saved only if you choose to.</p></div>
+      <div class="row" id="viewSwitch" hidden><button class="ghost" type="button" id="vRendered" aria-pressed="true">Rendered video</button><button class="ghost" type="button" id="vPreview" aria-pressed="false">Dream movie</button></div>
       <figure class="stages" id="stagesFig" hidden><img id="stagesImg" alt="The same moment at each stage: what you described, made strange, then as remembered" loading="lazy"><figcaption><span>1 What you described</span><span>2 Made strange</span><span>3 As remembered</span></figcaption></figure>
       <div class="scenes" id="scenes" aria-label="Scenes"></div>
       <div id="whoWrap" hidden><p class="eyebrow" style="margin-bottom:8px">Who was there</p><div class="whoin" id="whoIn"></div></div>
@@ -443,6 +448,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
   <div class="row"><button class="ghost" id="dlgNo" type="button">Cancel</button><button class="danger" id="dlgOk" type="button"></button></div>
 </dialog>
 
+<script src="movie.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1000,7 +1006,7 @@ function cssFor(L){
 }
 
 function renderScene(x,scene,Ly,t,L,local){
-  const P0=PAL[scene.light]||PAL.overcast; const tone=scene.fog_tone??L.fog_tone??.5; const P=Object.assign({},P0,{fog: tone<.5? mix(P0.fog,"#ecebe6",(.5-tone)*2) : mix(P0.fog,"#09090b",(tone-.5)*2)}); const fog=L.fog; const H=RH, Wd=RW;
+  const P0=Object.assign({},PAL[scene.light]||PAL.overcast,scene.pal||{}); const tone=scene.fog_tone??L.fog_tone??.5; const P=Object.assign({},P0,{fog: tone<.5? mix(P0.fog,"#ecebe6",(.5-tone)*2) : mix(P0.fog,"#09090b",(tone-.5)*2)}); const fog=L.fog; const H=RH, Wd=RW;
   const cam={x:Math.sin(t*.11)*10, y:Math.sin(t*.07)*4, z:1+.035*Math.sin(t*.05)};
   let shakeX=0, shakeY=0, fallY=0, flyY=0;
   if(scene.motion==="chase"){shakeX=(Math.sin(t*23)+Math.sin(t*17))*2.2;shakeY=Math.abs(Math.sin(t*9))*-3}
@@ -1023,9 +1029,9 @@ function renderScene(x,scene,Ly,t,L,local){
     const lowSun=!moon&&(scene.light==="dusk"||scene.light==="dawn")&&scene.setting!=="city";
     if(moon||scene.elements.includes("sun")||lowSun){
       const isSun=!moon; const R=(Ly.moonBig?44:18)*(isSun?1.2:1); const cx=Wd*.68+cam.x*.15, cy=hz*(isSun&&(scene.light==="dusk"||scene.light==="dawn")?.9:.38);
-      const gl=x.createRadialGradient(cx,cy,R*.4,cx,cy,R*4); gl.addColorStop(0,isSun?"rgba(255,210,150,.55)":"rgba(230,235,255,.45)"); gl.addColorStop(1,"rgba(255,255,255,0)");
+      const gl=x.createRadialGradient(cx,cy,R*.4,cx,cy,R*4); gl.addColorStop(0,isSun?"rgba(255,210,150,.55)":scene.moonColor?hexA(scene.moonColor,.5):"rgba(230,235,255,.45)"); gl.addColorStop(1,"rgba(255,255,255,0)");
       x.fillStyle=gl; x.fillRect(cx-R*4,cy-R*4,R*8,R*8);
-      x.fillStyle=isSun?"#fff1d0":"#eef0f6"; x.globalAlpha=1-fog*.55; x.beginPath(); x.arc(cx,cy,R,0,7); x.fill(); x.globalAlpha=1;
+      x.fillStyle=isSun?"#fff1d0":(scene.moonColor?mix(scene.moonColor,"#ffd8c8",.25):"#eef0f6"); x.globalAlpha=1-fog*.55; x.beginPath(); x.arc(cx,cy,R,0,7); x.fill(); x.globalAlpha=1;
     }
     // mountains / ridges
     if(scene.setting==="mountains"||scene.setting==="open"||scene.setting==="field"||scene.setting==="water"){
@@ -1101,6 +1107,8 @@ function renderScene(x,scene,Ly,t,L,local){
   if(scene.elements.includes("snow")){ x.fillStyle="rgba(255,255,255,.75)"; for(const dr of Ly.drops){ const y=((dr.y*H+t*22*dr.s)%(H+10))-5, xx=dr.x*Wd+Math.sin(t+dr.x*20)*6; x.fillRect(xx,y,1.6*dr.s,1.6*dr.s) } }
   if(scene.elements.includes("glow")&&!scene.elements.includes("door")){ const gx=Wd*.5+cam.x*.4, gy=hz-10; const gl=x.createRadialGradient(gx,gy,2,gx,gy,90); gl.addColorStop(0,"rgba(255,236,200,.5)"); gl.addColorStop(1,"rgba(255,236,200,0)"); x.fillStyle=gl; x.fillRect(gx-90,gy-90,180,180) }
 
+  // v8 dream movie: the shot's people, animals and things, drawn into the scene before its fog
+  if(scene.draw){ x.save(); scene.draw(x,{hz,ink,P,cam,t,local,fog,H,Wd,Ly}); x.restore(); x.globalAlpha=1; x.globalCompositeOperation="source-over" }
   // fog layers
   x.setTransform(1,0,0,1,0,0);
   x.globalAlpha=fog*.26; x.fillStyle=P.fog; x.fillRect(0,0,Wd,H);
@@ -1111,6 +1119,8 @@ function renderScene(x,scene,Ly,t,L,local){
   }
   // low ground mist
   const mg=x.createLinearGradient(0,hz-30,0,H); mg.addColorStop(0,"rgba(0,0,0,0)"); mg.addColorStop(.35,hexA(P.fog,fog*.55)); mg.addColorStop(1,hexA(P.fog,fog*.2)); x.globalAlpha=1; x.fillStyle=mg; x.fillRect(0,hz-30,Wd,H-hz+30);
+  // v8: what the dream was about stays sharper than the fog around it (attention)
+  if(scene.drawAfter){ x.save(); x.setTransform(cam.z,0,0,cam.z,(Wd-Wd*cam.z)/2+shakeX,(H-H*cam.z)/2+shakeY); scene.drawAfter(x,{hz,ink,P,cam,t,local,fog,H,Wd,Ly}); x.restore() }
   x.restore();
 }
 function hexA(h,a){const [r,g,b]=hexToRgb(h);return`rgba(${r},${g},${b},${clamp(a,0,1)})`}
@@ -1133,10 +1143,10 @@ function drawFigure(x,cx,footY,h,color,t,ph,face){
 function drawInterior(x,scene,Ly,t,P,fog,local){
   const Wd=RW,H=RH; const corridor=scene.setting==="corridor";
   // vanishing box
-  let k = corridor ? .16 : .42;
+  let k = scene.roomK || (corridor ? .16 : .42);
   if(scene.motion==="recede") k = .26 - ((local/ (scene.duration_s||6)))*.18; // back wall shrinks: hallway lengthens
   const cx=Wd/2+Math.sin(t*.11)*6, cy=H*.5;
-  const bw=Wd*k, bh=H*k*1.25; const bx=cx-bw/2, by=cy-bh/2;
+  const bw=Wd*k, bh=H*k*1.25; const bx=cx-bw/2, by=cy-bh/2; Ly.box={bx,by,bw,bh,cx,cy};
   const wall=mix(P.bot,P.sil,.25), wallDark=mix(P.top,P.sil,.35);
   // ceiling
   x.fillStyle=mix(wallDark,P.fog,fog*.3); x.beginPath(); x.moveTo(-20,-20); x.lineTo(Wd+20,-20); x.lineTo(bx+bw,by); x.lineTo(bx,by); x.fill();
@@ -1313,7 +1323,7 @@ function syncDials(){
 }
 for(const d of DIALS){ $(d.id).addEventListener("input",e=>{ const s=state.current; if(!s) return; s.overrides[d.key]=d.fromUI(+e.target.value); afterTune() }) }
 $("dStyle").addEventListener("change",e=>{const s=state.current;if(!s)return;const v=e.target.value;s.overrides.style=v;s.overrides.saturation={natural:.72,mono:0,noir:0,sepia:0,vhs:.85,vivid:1.35,pastel:.6}[v];afterTune()});
-function afterTune(){ if(!$("clip").hidden) showView("live"); syncDials(); state.renderer?.update?.(state.current); if(!state.current?._example) saveJournal() }
+function afterTune(){ if(!$("clip").hidden) showView("live"); syncDials(); state.renderer?.update?.(state.current); state.movieFile=null; resetMovieRow(); if(!state.current?._example) saveJournal() }
 
 
 /* --- showing a dream --- */
@@ -1324,8 +1334,8 @@ async function showDream(spec,{scroll}={}){
   $("transcript").innerHTML=highlight(spec.input.transcript,spec.cues);
   syncDials(); drawScenePills(); syncFeedback(); renderWho(spec);
   if(state.renderer) state.renderer.stop();
-  const r=await Placeholder.render(spec);
-  state.renderer=r;
+  const r=await Movie.render(spec);
+  state.renderer=r; state.movieFile=null; resetMovieRow();
   const cv=$("stage");
   const st=STATUS.get(spec);
   if(r.kind==="live"){ r.onScene=i=>setScene(i); r.stage(st?.cap); r.start(cv); state.paused=false; $("playBtn").textContent="Pause"; $("player").classList.remove("paused") }
@@ -1341,21 +1351,22 @@ function showView(v){
   vid.hidden=!useVid; cv.hidden=!!useVid; $("player").classList.toggle("has-video",!!useVid); $("sceneCaption").parentElement.hidden=!!useVid;
   const st=useVid&&s._video.stages; $("stagesFig").hidden=!st; if(st&&$("stagesImg").getAttribute("src")!==st) $("stagesImg").src=st;
   if(useVid){ if(vid.getAttribute("src")!==s._video.src){ vid.src=s._video.src; if(s._video.poster) vid.poster=s._video.poster } vid.style.filter=""; vid.play().catch(()=>{}); $("recLabel").textContent="Rendered by pipeline"; $("fpsLabel").textContent=(s.look.fps)+" fps" }
-  else { vid.pause(); $("recLabel").textContent=state.paused?"Paused":(STATUS.get(s)?.label||"Preview on this device"); syncDials() }
+  else { vid.pause(); $("recLabel").textContent=state.paused?"Paused":(STATUS.get(s)?.label||"Dream movie"); syncDials() }
+  syncMovieRow();
 }
 $("vRendered").addEventListener("click",()=>showView("video"));
 $("vPreview").addEventListener("click",()=>showView("live"));
 let curScene=-1;
-function setScene(i){ if(i===curScene) return; curScene=i; const s=state.current; if(!s) return; $("sceneCaption").textContent=s.scenes[i]?.text||""; document.querySelectorAll(".scene-pill").forEach((p,k)=>p.setAttribute("aria-current",k===i?"true":"false")) }
+function setScene(i){ if(i===curScene) return; curScene=i; const s=state.current; if(!s) return; $("sceneCaption").textContent=mvSoften(mvMovie(s).shots[i]?.text||""); document.querySelectorAll(".scene-pill").forEach((p,k)=>p.setAttribute("aria-current",k===i?"true":"false")) }
 function drawScenePills(){
   const el=$("scenes"); el.textContent=""; curScene=-1; const s=state.current;
   const NAMES={corridor:"Hallway",room:"Room",water:"Water",city:"City",forest:"Woods",field:"Field",mountains:"Hills",open:"Open ground",underwater:"Underwater"};
-  s.scenes.forEach((sc,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="scene-pill";
-    b.textContent=`${i+1}. ${NAMES[sc.setting]||sc.setting} · ${sc.light}${sc.motion!=="drift"?" · "+sc.motion:""}${sc.elements.length?" · "+sc.elements.slice(0,3).join(", "):""}`;
+  mvMovie(s).shots.forEach((sh,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="scene-pill";
+    b.textContent=`${i+1}. ${mvShotLabel(sh)}`; b.title=mvSoften(sh.text);
     b.addEventListener("click",()=>{state.renderer?.jump?.(i);setScene(i)}); el.appendChild(b) });
 }
-$("playBtn").addEventListener("click",()=>{ const r=state.renderer; if(!r?.setPaused) return; state.paused=!state.paused; r.setPaused(state.paused); $("playBtn").textContent=state.paused?"Play":"Pause"; $("player").classList.toggle("paused",state.paused); $("recLabel").textContent=state.paused?"Paused":"Placeholder preview" });
-$("reseedBtn").addEventListener("click",()=>{ const s=state.current; if(!s) return; s.seed=(s.seed*16807+12345)>>>0; state.renderer?.update?.(s); toast("New take") });
+$("playBtn").addEventListener("click",()=>{ const r=state.renderer; if(!r?.setPaused) return; state.paused=!state.paused; r.setPaused(state.paused); $("playBtn").textContent=state.paused?"Play":"Pause"; $("player").classList.toggle("paused",state.paused); $("recLabel").textContent=state.paused?"Paused":"Dream movie" });
+$("reseedBtn").addEventListener("click",()=>{ const s=state.current; if(!s) return; s.seed=(s.seed*16807+12345)>>>0; state.renderer?.update?.(s); state.movieFile=null; resetMovieRow(); if(!s._example) saveJournal(); toast("New take") });
 
 /* --- feedback --- */
 function syncFeedback(){ const f=state.current?.feedback; document.querySelectorAll("[data-fb]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.fb===f))) }
@@ -1368,7 +1379,7 @@ function renderJournal(){
   el.style.display="";
   for(const e of state.journal){
     const b=document.createElement("button"); b.type="button"; b.className="entry"; b.setAttribute("aria-current",String(e===state.current));
-    const img=document.createElement("img"); img.className="thumb"; img.alt=""; if(e._video?.poster){img.src=e._video.poster} else if(e._thumb){img.src=e._thumb; img.style.filter=cssFor(Object.assign({},e.look,e.overrides))}
+    const img=document.createElement("img"); img.className="thumb"; img.alt=""; if(e._video?.poster){img.src=e._video.poster} else if(e._thumb){img.src=e._thumb}
     const m=document.createElement("div"); m.className="meta";
     const tag=document.createElement("span"); tag.className="tag"; tag.textContent=(e._example?"Example · ":"")+(e.input.mode==="voice"?"Spoken":"Typed")+(e.feedback?" · "+({no:"not really",some:"partly",yes:"that's it"}[e.feedback]):"");
     const t=document.createElement("span"); t.className="t"; t.textContent=e.title;
@@ -1378,7 +1389,8 @@ function renderJournal(){
     el.appendChild(b);
   }
 }
-function captureThumb(e){ setTimeout(()=>{ if(state.current===e){ try{ e._thumb=$("stage").toDataURL("image/jpeg",.75); renderJournal() }catch(_){} } },1400) }
+function smallShot(src){ const c=mkCanvas(RW,RH); c.getContext("2d").drawImage(src,0,0,RW,RH); return c.toDataURL("image/jpeg",.75) }
+function captureThumb(e){ setTimeout(()=>{ if(state.current===e){ try{ e._thumb=smallShot($("stage")); renderJournal() }catch(_){} } },1400) }
 
 /* --- journal kept on this device (localStorage). Photos are never stored. --- */
 const JKEY="nightreels.journal.v1";
@@ -1404,6 +1416,7 @@ const STEP_DEFS=[
   {k:"literal",label:"Stage 1 of 3 · Building what you described",t:1.8},
   {k:"weird",label:"Stage 2 of 3 · Making it strange",t:1.8},
   {k:"fog",label:"Stage 3 of 3 · Adding the dream fog",t:1.8},
+  {k:"movie",label:"Your dream movie",t:.4},
   {k:"video",label:"Full video",t:0},
 ];
 const SCENE_NAMES={corridor:"a hallway",room:"a room",water:"water",city:"a city",forest:"woods",field:"a field",mountains:"hills",open:"open ground",underwater:"underwater"};
@@ -1411,15 +1424,16 @@ const STYLE_NAMES={natural:"natural colour",mono:"black and white",noir:"noir",s
 function newStatus(){ return {steps:STEP_DEFS.map(d=>Object.assign({},d,{s:"todo",detail:""})),state:"run",cap:CAP_LITERAL,label:"Getting ready",asks:[],dismissed:new Set(),wake:null,headDone:""} }
 const stepOf=(st,k)=>st.steps.find(x=>x.k===k);
 const effLook=s=>Object.assign({},s.look,s.overrides||{});
-const fullRenderMinutes=s=>Math.max(1,s.scenes.length)*5+1;   // render/README.md: about 5 minutes a shot on the render computer
+const fullRenderMinutes=s=>Math.max(1,mvMovie(s).shots.length)*5+1;   // render/README.md: about 5 minutes a shot on the render computer
 function plural(n,w){ return n+" "+w+(n===1?"":"s") }
 function stepDetail(k,s){
   const L=effLook(s), ppl=(s.people||[]).filter(p=>p.id!=="self");
-  if(k==="read") return plural(s.scenes.length,"scene")+", "+(ppl.length?plural(ppl.length,"person").replace("persons","people"):"no one else")+(s.read_by==="claude"?" · read closely by Claude":" · read on this device");
+  if(k==="read") return plural(mvMovie(s).shots.length,"shot")+", "+(ppl.length?plural(ppl.length,"person").replace("persons","people"):"no one else")+(s.read_by==="claude"?" · read closely by Claude":" · read on this device");
   if(k==="people"){ const all=(s.people||[]); if(!all.length) return "No one to picture";
     const one=p=>(p.id==="self"?"you":p.who)+": "+(p.likeness==="photo"?"from a photo":p.minor?"soft generic face, kept PG":p.identity==="obscured"?"face hidden":p.identity==="known_unclear"?"face out of focus":p.relation==="stranger"?"stranger":"stand-in face");
     return all.slice(0,4).map(one).join(" · ")+(all.length>4?` · +${all.length-4} more`:"") }
-  if(k==="literal") return s.scenes.map(sc=>SCENE_NAMES[sc.setting]||"a place").join(", then ").replace(/^./,c=>c.toUpperCase());
+  if(k==="literal"){ const sh=mvMovie(s).shots; const ps=[]; for(const x of sh){ const n=(MV_PLACE_NAME[x.place]||"Somewhere").toLowerCase(); if(ps[ps.length-1]!==n) ps.push(n) } return plural(sh.length,"shot")+": "+ps.join(", then ") }
+  if(k==="movie"){ const M=mvMovie(s); if(M.rating.abort) return M.rating.msg; return `${plural(M.shots.length,"shot")}, about ${fmtDur(M.total)}, drawn on this device. It plays above, and you can save it as a video below the player.`+(M.rating.msg?" "+M.rating.msg:"") }
   if(k==="weird"){ const w=weirdWords(s.input.transcript); const d=DIALS.find(x=>x.key==="weird"); return d.fmt(L.weird).replace(/^./,c=>c.toUpperCase())+" ("+Math.round((L.weird??.45)*100)+"%)"+(w.length?", because you said “"+w[0]+"”":"") }
   if(k==="fog") return `Fog ${Math.round(L.fog*100)}%, ${L.fps} frames a second, ${STYLE_NAMES[L.style]||L.style}`;
   return "";
@@ -1431,6 +1445,7 @@ function etaLeft(st){
     if(x.s==="todo") left+=x.t; else if(x.s==="run") left+=Math.max(.3,x.t-(now-x.started)/1000) }
   return left;
 }
+function fmtDur(sec){ sec=Math.round(sec); return sec<60?sec+" seconds":Math.floor(sec/60)+" min "+(sec%60?String(sec%60).padStart(2,"0")+" s":"") }
 function fmtLeft(sec){ return sec<1.5?"Almost done":sec<60?`About ${Math.ceil(sec)} s left`:`About ${Math.ceil(sec/60)} min left` }
 function tickStatus(){
   const s=state.current, st=s&&STATUS.get(s); if(!st||$("status").hidden||st.state!=="run") return;
@@ -1454,8 +1469,39 @@ function drawStatus(){
     const sr=document.createElement("span"); sr.className="sr"; sr.textContent=" ("+word+")"; sr.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"; tx.appendChild(sr);
     if(x.detail){ const sm=document.createElement("small"); sm.textContent=x.detail; tx.appendChild(sm) }
     li.append(mk,tx); ol.appendChild(li) }
-  drawAsks(s,st); tickStatus();
+  drawAsks(s,st); tickStatus(); syncMovieRow();
 }
+/* --- save the movie as a video file: recorded on this device as it plays, never uploaded or stored --- */
+function syncMovieRow(){
+  const s=state.current, st=s&&STATUS.get(s), row=$("movieRow"); if(!row) return;
+  const ready=!!s && (!st || stepOf(st,"movie").s==="done") && $("clip").hidden && !mvMovie(s).rating.abort;
+  row.hidden=!ready;
+}
+function resetMovieRow(){ const b=$("saveMovie"); if(!b) return; b.textContent="Save as video"; b.disabled=false; $("movieNote").textContent="The whole dream, start to finish, as a video. Nothing is saved unless you choose to."; syncMovieRow() }
+async function deliverMovie(){
+  const f=state.movieFile; if(!f) return;
+  const how=await mvSaveFile(f.res,f.spec.title||"dream");
+  $("movieNote").textContent= how==="shared"?"Saved. Look for it where you chose to put it (Photos, Files…).": how==="cancelled"?"Not saved. Tap again whenever you like.":"Downloaded. It's in your downloads.";
+}
+$("saveMovie").addEventListener("click",async()=>{
+  const s=state.current, r=state.renderer, b=$("saveMovie"), note=$("movieNote"); if(!s||!r?.record) return;
+  if(r.recording()){ r.cancelRecord(); return }
+  if(state.movieFile&&state.movieFile.spec===s){ await deliverMovie(); return }
+  showView("live"); if(state.paused){ state.paused=false; r.setPaused(false); $("playBtn").textContent="Pause"; $("player").classList.remove("paused") }
+  $("player").classList.add("recording"); b.textContent="Stop recording";
+  const M=mvMovie(s);
+  try{
+    const res=await r.record({onProgress:(p,el,tot)=>{ note.textContent=`Recording the movie, ${Math.floor(el)} of ${Math.ceil(tot)} seconds. Keep this screen open.` }});
+    state.movieFile={spec:s,res};
+    const mb=(res.blob.size/1048576).toFixed(1), ext=/mp4/.test(res.type)?"MP4":"WebM";
+    b.textContent=`Save video (${mb} MB)`;
+    note.textContent=`Ready: ${ext}, ${fmtDur(res.seconds)}, ${plural(M.shots.length,"shot")}.`+((s.people||[]).some(p=>p.likeness==="photo")?" It includes the faces from your photos.":"")+(matchMedia("(pointer:coarse)").matches?" Tap Save video, then Save Video to keep it in Photos.":"");
+    if(!matchMedia("(pointer:coarse)").matches) await deliverMovie();
+  }catch(e){
+    b.textContent="Save as video";
+    note.textContent= e?.code==="unsupported"?"This browser can't record video. Safari on iPhone (iOS 14.3 or later) and Chrome can.": e?.code==="hidden"?"Recording stopped because the app went into the background. Tap Save as video to try again.": e?.code==="cancelled"?"Recording stopped. Nothing was saved.":"Something went wrong while recording. Tap Save as video to try again.";
+  } finally { $("player").classList.remove("recording") }
+});
 
 /* questions only you can answer: who was under 18 (keeps the dream PG), and whose face to use */
 function askKey(p){ return p.id==="self"?"self":p.who.toLowerCase().replace(/^(my|our)\s+/,"") }
@@ -1514,9 +1560,12 @@ async function runStatus(spec,{fresh}){
   const set=(k,s,detail)=>{ const x=stepOf(st,k); x.s=s; if(detail!=null) x.detail=detail; if(s==="run") x.started=performance.now(); drawStatus() };
   const capTo=(c,label)=>{ st.cap=c; st.label=label; if(live()){ state.renderer?.stage?.(c); if($("clip").hidden) $("recLabel").textContent=state.paused?"Paused":label } };
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const abortOff=()=>{ for(const k of ["literal","weird","fog"]){ const x=stepOf(st,k); x.s="off"; x.detail="" }
+    const m=stepOf(st,"movie"); m.s="off"; m.label="Kept as words"; m.detail=mvMovie(cur).rating.msg; st.headDone="Kept in your journal as words" };
   if(!fresh){
     for(const x of st.steps) if(x.k!=="video"){ x.s="done"; x.detail=stepDetail(x.k,cur) }
-    capTo(null,"Preview on this device");
+    if(mvMovie(cur).rating.abort) abortOff();
+    capTo(null,"Dream movie");
   } else {
     st.total=0; capTo(CAP_LITERAL,"Getting ready");
     // 1 read the words (Claude reads closely when the app runs on claude.ai)
@@ -1537,24 +1586,38 @@ async function runStatus(spec,{fresh}){
     if(st.asks.length){ st.state="need"; capTo(CAP_LITERAL,"Waiting for your answers"); set("people","need",st.asks.length===1?"One question below":"A few questions below");
       await new Promise(r=>st.wake=r); st.state="run"; st.asks=[] }
     set("people","done",stepDetail("people",cur));
-    // 3-5 the three render stages, shown on the preview as they happen
-    set("literal","run",stepDetail("literal",cur)); capTo(CAP_LITERAL,"Stage 1 · What you described"); await wait(1800); set("literal","done");
-    const L=effLook(cur);
-    set("weird","run",stepDetail("weird",cur)); capTo(Object.assign({},CAP_LITERAL,{weird:L.weird??.45}),"Stage 2 · Made strange"); await wait(1800); set("weird","done");
-    set("fog","run",stepDetail("fog",cur));
-    for(let i=1;i<=6;i++){ const f=i/6; capTo(i<6?Object.assign({},CAP_LITERAL,{weird:L.weird??.45,fog:L.fog*f,echo:L.echo*f,grain:.06+(L.grain-.06)*f,vignette:.25+(L.vignette-.25)*f,style:L.style,saturation:L.saturation}):null,"Stage 3 · As remembered"); await wait(300) }
-    set("fog","done"); capTo(null,"Preview on this device"); captureThumb(cur);
+    // 3-5 the three render stages, shot by shot, shown on the player as they happen
+    const M=mvMovie(cur), n=M.shots.length, L=effLook(cur);
+    stepOf(st,"literal").t=Math.max(1.8,n*.6); stepOf(st,"weird").t=Math.max(1.6,n*.42); stepOf(st,"fog").t=Math.max(1.6,n*.42);
+    const show=i=>{ if(live()) state.renderer?.jump?.(i) };
+    const shotLine=(i,k)=>`Shot ${i+1} of ${n} · ${mvShotLabel(M.shots[i])}`+(k?"":"");
+    if(M.rating.abort){ abortOff(); capTo(null,"Kept as words"); drawStatus() }
+    else {
+      set("literal","run",shotLine(0)); capTo(CAP_LITERAL,"Stage 1 · What you described");
+      for(let i=0;i<n;i++){ show(i); stepOf(st,"literal").detail=shotLine(i); drawStatus(); await wait(600) }
+      set("literal","done",stepDetail("literal",cur));
+      set("weird","run",shotLine(0)); capTo(Object.assign({},CAP_LITERAL,{weird:L.weird??.45}),"Stage 2 · Made strange");
+      for(let i=0;i<n;i++){ show(i); stepOf(st,"weird").detail=shotLine(i)+" · "+stepDetail("weird",cur).replace(/^./,c=>c.toLowerCase()); drawStatus(); await wait(420) }
+      set("weird","done",stepDetail("weird",cur));
+      set("fog","run",shotLine(0));
+      for(let i=0;i<n;i++){ const f=(i+1)/n; show(i);
+        capTo(i<n-1?Object.assign({},CAP_LITERAL,{weird:L.weird??.45,fog:L.fog*f,echo:L.echo*f,grain:.06+(L.grain-.06)*f,vignette:.25+(L.vignette-.25)*f,style:L.style,saturation:L.saturation,fps:L.fps}):null,"Stage 3 · As remembered");
+        stepOf(st,"fog").detail=shotLine(i); drawStatus(); await wait(420) }
+      set("fog","done",stepDetail("fog",cur));
+      set("movie","done",stepDetail("movie",cur)); capTo(null,"Dream movie"); show(0); captureThumb(cur);
+    }
   }
   // 6 the full video: a finished render, a render job, or not connected
   const v=stepOf(st,"video"); let res=cur._video||null, err=null;
+  if(mvMovie(cur).rating.abort){ v.s="off"; v.label="Full video · not made"; v.detail=""; st.state="done"; drawStatus(); return }
   if(!res){ set("video","run","Looking for a finished video…");
     try{ res=await PipelineRenderer.render(cur,{onProgress:j=>{ v.eta=j.eta_s??null; v.detail=j.status==="queued"?"Waiting for the render computer":"Rendering on the render computer"+(j.progress!=null?`, ${Math.round(j.progress*100)}%`:""); drawStatus() }}) }
     catch(e){ err=e&&e.message } }
   st.state="done";
-  if(res){ cur._video=res; v.s="done"; v.detail="Switch between the video and the live preview under the player."; st.headDone="Your video is ready"; if(live()) showView("video"); saveJournal() }
+  if(res){ cur._video=res; v.s="done"; v.detail="Switch between the rendered video and the dream movie under the player."; st.headDone="Your video is ready"; if(live()) showView("video"); saveJournal() }
   else if(err==="not_configured"){ v.s="off"; v.label="Full video · not connected yet";
-    v.detail=`A full render takes about ${st.mins} minutes for this dream on the render computer, and this app isn't linked to one yet. What you see above is the preview, drawn on this device.`; st.headDone="Preview ready" }
-  else { v.s="off"; v.label="Full video · couldn't reach the render computer"; v.detail="The preview drawn on this device is shown instead. Open this dream again later to try again."; st.headDone="Preview ready" }
+    v.detail=`A full render takes about ${st.mins} minutes for this dream on the render computer, and this app isn't linked to one yet. The dream movie above is drawn on this device instead.`; st.headDone=st.headDone||"Your dream movie is ready" }
+  else { v.s="off"; v.label="Full video · couldn't reach the render computer"; v.detail="The dream movie drawn on this device is shown instead. Open this dream again later to try again."; st.headDone=st.headDone||"Your dream movie is ready" }
   drawStatus();
 }
 
@@ -1725,8 +1788,8 @@ function renderExamples(){
 }
 async function thumbExamples(){
   for(const e of state.examples){ if(e._video?.poster||e._thumb) continue;
-    const r=await Placeholder.render(e); const c=mkCanvas(RW,RH); r.start(c);
-    await new Promise(res=>setTimeout(res,900)); try{ e._thumb=c.toDataURL("image/jpeg",.75) }catch(_){} r.stop();
+    const r=await Movie.render(e); const c=mkCanvas(RW,RH); r.start(c);
+    await new Promise(res=>setTimeout(res,900)); try{ e._thumb=smallShot(c) }catch(_){} r.stop();
   }
   renderExamples();
 }

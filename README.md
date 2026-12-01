@@ -16,7 +16,7 @@ where your attention was.
 | Reel (rendered example dreams, review page) | https://claude.ai/artifact/QoCHGXEDmG7smUAy9FYo4o |
 | Atlas (dream-look research report) | https://claude.ai/artifact/RC5rDxfZ1FCWftMbTuckbX |
 
-Current version: **v7** (see [`CHANGELOG.md`](CHANGELOG.md)).
+Current version: **v8** (see [`CHANGELOG.md`](CHANGELOG.md)).
 
 ## How it fits together
 
@@ -28,12 +28,21 @@ Current version: **v7** (see [`CHANGELOG.md`](CHANGELOG.md)).
 
 | Folder | What's in it |
 |---|---|
-| [`index.html`](index.html) | The app: one self-contained HTML page (journal, voice dictation, People panel, spec builder, canvas fog preview). GitHub Pages serves it at the repo's Pages URL. |
+| [`index.html`](index.html), [`movie.js`](movie.js) | The app: one HTML page (journal, voice dictation, People panel, spec builder) plus `movie.js`, which turns a dream into a whole movie on the device (shot list, continuity, content rating, 2D drawing in three stages, recording to MP4/WebM). GitHub Pages serves it at the repo's Pages URL. |
 | [`manifest.webmanifest`](manifest.webmanifest), [`sw.js`](sw.js), [`icons/`](icons), [`fonts/`](fonts) | What makes the page an installable, offline-first app: name, colours, icons, self-hosted fonts, and a service worker that precaches every file. When you add a file the app loads, add it to `PRECACHE` in `sw.js` and bump `CACHE`. |
 | [`renders/`](renders) | Pre-rendered clips for the app's three example dreams, listed in `renders/index.json`. |
 | [`docs/`](docs) | [`dream-spec.md`](docs/dream-spec.md), the app → renderer hand-off format, and example images. |
 | [`render/`](render) | The `dreamrender` Python pipeline: parsing, content rating, Blender scenes, stylizer, clip assembly, faces prototype, job server. Its own [README](render/README.md) has the detail. |
 | [`research/`](research) | The reference dream-look renderer from the research report (the origin of the clarity dial). |
+
+## The dream movie on your phone (v8)
+
+The app makes the whole dream as a movie without the render computer. `movie.js` is a JavaScript port of the v7
+renderer's shot list (`render/dreamrender/literal.py`: one shot per beat, continuity between shots, closer and
+reverse-angle cuts in the same place) and its rule-based content rater (`rating.py`). Each shot is drawn as a
+stylised 2D scene, taken through the same three stages below, and the shots play in order. "Save as video" records
+it on the device (MediaRecorder on the player canvas: MP4 on iPhone Safari and Chrome, WebM otherwise) with a title
+card and the dream's words as captions. Nothing is uploaded; nothing is kept unless you save the file.
 
 ## Three stages (v4)
 

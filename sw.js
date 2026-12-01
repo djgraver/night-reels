@@ -1,13 +1,14 @@
-/* Night Reels service worker (v6). Offline first.
+/* Night Reels service worker (v8). Offline first.
    - install: precache the whole app (shell, fonts, icons, example reels) in one versioned cache.
    - navigations: answered from the cached index.html at once, never from the network.
    - everything else: cache first, then network (and kept for next time).
    - updates: the new worker waits until the page says "SKIP_WAITING" (the "Tap to update" bar).
    Every path is relative to this file, so it works from a subfolder such as GitHub Pages /night-reels/. */
-const CACHE = "night-reels-v7";
+const CACHE = "night-reels-v8";
 const PRECACHE = [
   "./",
   "./index.html",
+  "./movie.js",
   "./manifest.webmanifest",
   "./icons/apple-touch-icon.png",
   "./icons/favicon-32.png",
