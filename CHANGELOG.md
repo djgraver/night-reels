@@ -2,6 +2,34 @@
 
 Night Reels versions are plain numbers: v1, v2, v3… Each version is pushed to `main`.
 
+## v9 — 2026-12-01
+
+- **Back to basics: a real video of your dream.** Every earlier version drew the dream itself (Blender scenes, then
+  2D shapes on the phone), and it never looked like the dream. v9 starts again: you write or speak the dream, and it
+  is filmed by Google's Veo text-to-video model, shot by shot, with sound. The app was rewritten from scratch around
+  that one job.
+- **How a dream becomes a film.** The content rules run on the device first. Then Gemini writes a shot list (up to 5
+  shots of 8 seconds by default, covering the whole dream in order, with the same people and places in every shot and
+  a dreamlike look: haze or dark fog depending on the mood, soft focus, film grain, slow floating camera). Veo films
+  two shots at a time; the status card shows each shot as it's filmed (usually 1-3 minutes each). If the app is closed
+  mid-way, it picks up the shots that were still filming when you open the dream again.
+- **Your own Google key, kept on the device.** Settings takes a Gemini API key (from aistudio.google.com, billing on),
+  checks it without spending anything, and lets you pick Veo 3.1 Lite, Fast (default) or full, 720p or 1080p, wide
+  or tall, how many shots and how long each is. The write screen shows what a dream will cost before you start.
+  "What you look like" keeps you the same in every shot.
+- **Content rules unchanged.** M rating, PG with children, nothing sent at all when a dream puts children with sexual
+  or violent content (it stays in the journal as words, with no judgement). Blood, injury or death becomes a cut to
+  your reaction; nudity is framed out with a comic CENSORED bar over the shot. The rules check the writer's shots
+  too, so it can only make things milder. If Google's filter refuses a shot, it's toned down and filmed once more;
+  if it's still refused, that moment plays as your words on a dark card.
+- **Watch and keep it.** The shots play back to back with your words as captions. Clips are stored on the device with
+  the journal. "Save movie" records the whole film with sound, captions and censor bars (MP4 on iPhone, share sheet
+  to Photos); "Share clips" shares the original Veo clips at full quality.
+- Journal entries from earlier versions are brought over as words (film them with "Film it again"). Removed:
+  `movie.js` and its 2D drawing, the People photo panel (photos of real people would have to be sent to Google; left
+  out for now), the example dreams. New: `studio.js`, `rating.js`, `tests/v9_test.js` (21 checks with Google mocked).
+  Service worker cache `night-reels-v9`.
+
 ## v8 — 2026-12-01
 
 - **The whole dream as a movie, made on your phone.** The app used to show one simple looping preview for any dream.

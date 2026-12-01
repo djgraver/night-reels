@@ -1,14 +1,15 @@
-/* Night Reels service worker (v8). Offline first.
+/* Night Reels service worker (v9). Offline first.
    - install: precache the whole app (shell, fonts, icons, example reels) in one versioned cache.
    - navigations: answered from the cached index.html at once, never from the network.
    - everything else: cache first, then network (and kept for next time).
    - updates: the new worker waits until the page says "SKIP_WAITING" (the "Tap to update" bar).
    Every path is relative to this file, so it works from a subfolder such as GitHub Pages /night-reels/. */
-const CACHE = "night-reels-v8";
+const CACHE = "night-reels-v9";
 const PRECACHE = [
   "./",
   "./index.html",
-  "./movie.js",
+  "./rating.js",
+  "./studio.js",
   "./manifest.webmanifest",
   "./icons/apple-touch-icon.png",
   "./icons/favicon-32.png",
@@ -24,17 +25,7 @@ const PRECACHE = [
   "./fonts/instrument-serif-normal-latin-2d243d.woff2",
   "./fonts/instrument-serif-normal-latin-ext-28cfb3.woff2",
   "./fonts/manrope-normal-latin-66cfc0.woff2",
-  "./fonts/manrope-normal-latin-ext-4f1857.woff2",
-  "./renders/index.json",
-  "./renders/d_1qiwynd/clip.mp4",
-  "./renders/d_1qiwynd/poster.jpg",
-  "./renders/d_1qiwynd/stages.jpg",
-  "./renders/d_1pyxr9f/clip.mp4",
-  "./renders/d_1pyxr9f/poster.jpg",
-  "./renders/d_1pyxr9f/stages.jpg",
-  "./renders/d_1poy5kg/clip.mp4",
-  "./renders/d_1poy5kg/poster.jpg",
-  "./renders/d_1poy5kg/stages.jpg"
+  "./fonts/manrope-normal-latin-ext-4f1857.woff2"
 ];
 const SHELL = new URL("./index.html", self.location).href;
 
@@ -73,7 +64,7 @@ self.addEventListener("fetch", e => {
     e.respondWith(caches.match(SHELL).then(hit => hit || fetch(req)));
     return;
   }
-  if (url.origin !== self.location.origin) return;   // the app has no other-origin requests
+  if (url.origin !== self.location.origin) return;   // calls to Google go straight to the network
 
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);

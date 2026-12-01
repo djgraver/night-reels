@@ -1,50 +1,46 @@
 # Night Reels
 
-Tell Night Reels a dream, typed or spoken, and it gives the dream back as a short, fog-veiled,
-low-framerate reel that looks the way dreams feel: pseudo-realistic, half-remembered, sharp only
-where your attention was.
+Tell Night Reels a dream, typed or spoken, and it films it: a short movie of your dream, shot by shot, made by a
+real text-to-video model (Google Veo), played back to back with your own words as captions.
 
-![The fog dial: the same night beach at fog 0.10, 0.35, 0.60 and 0.85](docs/images/fog-dial-beach.jpg)
+**Try it:** https://djgraver.github.io/night-reels/ . It installs as an app ("Install" in Chrome or Edge, or
+Share → Add to Home Screen on iPhone). Filming needs your own Google Gemini API key with billing turned on
+(Settings in the app); the key, the journal and the films stay on your device.
 
-**Try it:** https://djgraver.github.io/night-reels/ (the app, served from `index.html` by GitHub Pages). It installs as an app and works fully offline once opened: "Install" in Chrome or Edge, or Share → Add to Home Screen on iPhone.
+Current version: **v9** (see [`CHANGELOG.md`](CHANGELOG.md)).
 
-**Live prototypes**
-
-| | |
-|---|---|
-| App (dream journal + spec + fog preview) | https://claude.ai/artifact/JSmmCYLojSJEiU1LJdtdC7 |
-| Reel (rendered example dreams, review page) | https://claude.ai/artifact/QoCHGXEDmG7smUAy9FYo4o |
-| Atlas (dream-look research report) | https://claude.ai/artifact/RC5rDxfZ1FCWftMbTuckbX |
-
-Current version: **v8** (see [`CHANGELOG.md`](CHANGELOG.md)).
-
-## How it fits together
+## How it works (v9)
 
 ```
- you, half awake ──► index.html (app)  ──► dream spec v1 (JSON) ──► render/ pipeline ──► reel (mp4 + poster)
-                     type or speak            look, scenes, people,     rate → mitigate → scenes →
-                     People panel             content_rating            1 literal → 2 weird → 3 dream fog → low-fps clip
+ your dream ──► rating.js ──────────► studio.js: Gemini writes ──► studio.js: Veo films ──► player + journal
+ (typed or      content rules on        a shot list (one 4-8 s       each shot (2 at a         (clips kept in
+  spoken)       the device: M, PG        shot per moment, same        time); a refused shot     IndexedDB, Save
+                with children, stop      people and places,           is toned down and         movie / Share
+                when children meet       rules applied)               tried once more           clips)
+                sexual/violent content
 ```
 
-| Folder | What's in it |
+| File | What it does |
 |---|---|
-| [`index.html`](index.html), [`movie.js`](movie.js) | The app: one HTML page (journal, voice dictation, People panel, spec builder) plus `movie.js`, which turns a dream into a whole movie on the device (shot list, continuity, content rating, 2D drawing in three stages, recording to MP4/WebM). GitHub Pages serves it at the repo's Pages URL. |
-| [`manifest.webmanifest`](manifest.webmanifest), [`sw.js`](sw.js), [`icons/`](icons), [`fonts/`](fonts) | What makes the page an installable, offline-first app: name, colours, icons, self-hosted fonts, and a service worker that precaches every file. When you add a file the app loads, add it to `PRECACHE` in `sw.js` and bump `CACHE`. |
-| [`renders/`](renders) | Pre-rendered clips for the app's three example dreams, listed in `renders/index.json`. |
-| [`docs/`](docs) | [`dream-spec.md`](docs/dream-spec.md), the app → renderer hand-off format, and example images. |
-| [`render/`](render) | The `dreamrender` Python pipeline: parsing, content rating, Blender scenes, stylizer, clip assembly, faces prototype, job server. Its own [README](render/README.md) has the detail. |
-| [`research/`](research) | The reference dream-look renderer from the research report (the origin of the clarity dial). |
+| [`index.html`](index.html) | The app: write or speak a dream, watch the status of each shot, play the film, journal, settings. |
+| [`studio.js`](studio.js) | Talks to Google (Gemini API, straight from the phone): picks the newest Veo and Gemini Flash models the key can use, writes the shot list, starts and polls each Veo job, downloads and stores the clips, tones down refused shots. Price table for the estimate. |
+| [`rating.js`](rating.js) | The rule-based content rater (port of `render/dreamrender/rating.py`). Runs before anything leaves the device and again on every shot the writer produces. |
+| [`sw.js`](sw.js), [`manifest.webmanifest`](manifest.webmanifest), [`icons/`](icons), [`fonts/`](fonts) | Installable, offline app shell. Calls to Google are never cached. Bump `CACHE` when files change. |
+| [`tests/v9_test.js`](tests/v9_test.js) | End-to-end test in Chromium with Google's API mocked: `node tests/v9_test.js`. |
+| [`render/`](render), [`renders/`](renders), [`research/`](research), [`docs/`](docs) | The earlier hand-built renderer (v1-v8), kept for reference. The app no longer uses it. |
 
-## The dream movie on your phone (v8)
+Content rules (Dan's, unchanged): Australian M target; PG at most when anyone is or may be under 18; a dream that
+puts children together with sexual or violent content is kept as words and nothing is sent; violence past an action
+movie becomes a cut to the dreamer's reaction; nudity past swimwear is framed out and gets a comic censor bar;
+nothing judges the dreamer. Google's own safety filter is stricter than M, so some shots may be refused even after
+toning down; they play as words.
 
-The app makes the whole dream as a movie without the render computer. `movie.js` is a JavaScript port of the v7
-renderer's shot list (`render/dreamrender/literal.py`: one shot per beat, continuity between shots, closer and
-reverse-angle cuts in the same place) and its rule-based content rater (`rating.py`). Each shot is drawn as a
-stylised 2D scene, taken through the same three stages below, and the shots play in order. "Save as video" records
-it on the device (MediaRecorder on the player canvas: MP4 on iPhone Safari and Chrome, WebM otherwise) with a title
-card and the dream's words as captions. Nothing is uploaded; nothing is kept unless you save the file.
+Cost: about $0.05 (Veo 3.1 Lite), $0.10 (Fast) or $0.40 (full) per second of video at 720p, billed by Google.
+A 5-shot, 8-second dream on Fast is about $4.
 
-## Three stages (v4)
+## Earlier: the hand-built renderer (v4-v8)
+
+### Three stages (v4)
 
 Every reel is made in three steps, and each is kept as its own picture so you can see what each one did:
 
