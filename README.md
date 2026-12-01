@@ -16,7 +16,7 @@ where your attention was.
 | Reel (rendered example dreams, review page) | https://claude.ai/artifact/QoCHGXEDmG7smUAy9FYo4o |
 | Atlas (dream-look research report) | https://claude.ai/artifact/RC5rDxfZ1FCWftMbTuckbX |
 
-Current version: **v6** (see [`CHANGELOG.md`](CHANGELOG.md)).
+Current version: **v7** (see [`CHANGELOG.md`](CHANGELOG.md)).
 
 ## How it fits together
 

@@ -2,6 +2,26 @@
 
 Night Reels versions are plain numbers: v1, v2, v3… Each version is pushed to `main`.
 
+## v7 — 2026-12-01
+
+- **The whole dream is rendered, like a film.** The renderer used to make at most four shots and squash everything that
+  happened in one place into a single shot, so most of a long dream never made it into the reel. Now every beat of the
+  description is its own shot, in order: each sentence, each "then" or "suddenly", each change of place, each "turned
+  into". A 12-part test dream (school, gym full of water, a whale, a friend turning into a fish, a red moon over a
+  beach, dad waving, the beach turning into a city, a dog chase, flying, grandmother's kitchen) now renders as 12 shots.
+- **Continuity between shots.** People and things stay in the room from one shot to the next ("mum" is still at the
+  counter when the kitchen floods), "he" and "she" point back to the right person ("he looked up and waved at me" is
+  dad waving), "we" brings your company along, and you keep doing what you were doing (still running, still seated)
+  until the dream says otherwise. A cut to a new place leaves the old room behind. A room that floods stays flooded,
+  and someone who "turned into a fish" is the fish from then on.
+- "The moon was red" (a colour said after the thing) now colours it.
+- **Camera coverage.** Later shots in the same place cut in closer, or to a side angle, on what the shot is about,
+  instead of repeating the same frame.
+- Up to 12 shots per dream; past that, the shortest neighbouring beats share a shot, so nothing is dropped. The app's
+  own scene split now allows 12 scenes too (it used to fold everything after the fourth into the last one).
+- Content mitigations (censor bars, cut-aways) follow each shot back to the app scene it came from.
+- 5 new tests (72 in all). Service worker cache is now `night-reels-v7`.
+
 ## v6 — 2026-12-01
 
 - **You can see what it's doing.** After "Visualise this dream" a status card sits above the player with every step, a progress bar and the time left: reading what you wrote, checking who was there, then the three render stages (what you described, made strange, as remembered). The preview plays each stage as it happens, so you watch the plain scene bend and then fog over.

@@ -162,6 +162,7 @@ EVENT_PATTERNS = [
     (r"(?:the )?(\w+) became (?:a |an |the )?(\w+)", "transform"),
     (r"(\w+) (?:kept getting|got|grew|was getting) (longer|bigger|smaller|taller|further|darker)", "stretch"),
     (r"(?:started |kept )?(?:filling|filled) (?:up )?with (water|smoke|sand)", "fill"),
+    (r"\b(?:it|the \w+) (?:was|were) (?:all )?(?:full of|flooded with) (water)\b|\b(?:was|were) (?:all )?flooded\b", "flooded"),
     (r"(\w+) (?:started|were|was|kept) falling out", "fall_out"),
     (r"(\w+) (?:doors?|door) opened", "open"),
     (r"doors? opened (?:into|onto|to) (\w+)", "open_into"),
@@ -208,6 +209,8 @@ class Shot:
     events: list = field(default_factory=list)
     camera: dict = field(default_factory=dict)
     duration_s: float = 6.0
+    src_scene: int | None = None     # index of the app scene this shot came from (None: text only)
+    gone: list = field(default_factory=list)   # ids that left or changed into something else; not carried on
 
 
 @dataclass
@@ -248,32 +251,45 @@ def _lexicon_hits(t, lex):
     return sorted(hits)
 
 
+MAX_SHOTS = 12          # a reel is a sequence of shots; past this, neighbouring beats share a shot (nothing is dropped)
+
+
 def split_beats(text: str) -> list[str]:
-    """Shots are the dream's beats where the place changes. Uses parse._segments, then merges beats that stay put."""
+    """Every beat of the dream is its own shot, in order, like a film: sentence ends, 'then' / 'suddenly' turns,
+    a change of place, and transformations all cut. Only a preamble with no subject ("it was all in black and white")
+    joins the next beat. Past MAX_SHOTS the shortest neighbouring pair in the same place is merged, so nothing is lost."""
     from .parse import _segments
     segs = _segments(_norm(text)) or [_norm(text)]
     out = []
     for s in segs:
-        place = _place_of(s)
-        new_body = re.match(r"(?:and )?(?:then|suddenly|all of a sudden)\b", s) and re.search(
-            r"\b(?:i|we) (?:was|were) (?:just )?(?:falling|flying|floating|swimming|underwater)\b", s)
-        if out and out[-1][1] is None and not re.search(r"\b(?:i|we)\b", out[-1][0]):
-            out[-1] = (out[-1][0] + " " + s, place)          # a preamble ("it was all in black and white") joins the first beat
-        elif out and new_body and place is None:
-            out.append((s, out[-1][1]))                      # "then I was falling": a new shot in the same place
-        elif out and (place is None or place == out[-1][1] or (place in WEAK_PLACES and out[-1][1])):
-            out[-1] = (out[-1][0] + " " + s, out[-1][1] or place)
+        if out and not re.search(r"\b(?:i|we|my|me)\b", out[-1]) and _place_of(out[-1]) is None and len(out) == 1:
+            out[-1] = out[-1] + " " + s                      # preamble joins the first real beat
         else:
-            out.append((s, place))
-    # transformations ("the bridge turned into a river") start a new shot even in the same place
+            out.append(s)
+    # transformations ("the bridge turned into a river") cut even mid-sentence
     final = []
-    for s, p in out:
+    for s in out:
         m = re.search(r"[^.]*\b(?:turned|changed|morphed|transformed) into\b", s) or re.search(r"\b(?:and )?the doors? opened (?:into|onto)\b", s)
         if m and m.start() > 20:
             final.append(s[:m.start()].strip()); final.append(s[m.start():].strip())
         else:
             final.append(s)
-    return [s for s in final if s][:4]
+    final = [re.sub(r"[\s,]*\b(?:and|but|so)$", ".", s.strip()).strip() for s in final]
+    final = [s for s in final if s and s != "."]
+    return _fit(final, MAX_SHOTS)
+
+
+def _fit(beats: list[str], n: int) -> list[str]:
+    """Merge neighbours until there are at most n beats, preferring short pairs that stay in the same place."""
+    beats = list(beats)
+    while len(beats) > n:
+        places = [_place_of(b) for b in beats]
+        def cost(i):
+            same = places[i + 1] is None or places[i + 1] == places[i]
+            return (0 if same else 1, len(beats[i]) + len(beats[i + 1]))
+        i = min(range(len(beats) - 1), key=cost)
+        beats[i:i + 2] = [beats[i] + " " + beats[i + 1]]
+    return beats
 
 
 def _place_of(t):
@@ -329,8 +345,21 @@ def _clauses(t):
 def from_rules(text: str, app: dict | None = None, seed: int = 0) -> LiteralDream:
     full = _norm(text)
     beats = split_beats(text)
-    if app and app.get("scenes"):       # the app already split the dream; keep its beats
-        beats = [_norm(s.get("text") or "") for s in app["scenes"] if s.get("text")][:4] or beats
+    src = [None] * len(beats)          # which app scene each shot came from (content mitigations are per app scene)
+    durs = [None] * len(beats)
+    if app and app.get("scenes"):
+        # the app's scenes are coarse (one per place); every beat inside each scene still becomes its own shot
+        b2, src2, d2 = [], [], []
+        for k, sc in enumerate(app["scenes"]):
+            sub = split_beats(sc.get("text") or "") if (sc.get("text") or "").strip() else []
+            for b in sub:
+                b2.append(b); src2.append(k); d2.append(float(sc.get("duration_s", 6)) if len(sub) == 1 else 5.0)
+        if b2:
+            # keep the beats in film order, merging only if the whole dream runs past MAX_SHOTS
+            while len(b2) > MAX_SHOTS:
+                i = min(range(len(b2) - 1), key=lambda j: (src2[j] != src2[j + 1], len(b2[j]) + len(b2[j + 1])))
+                b2[i:i + 2] = [b2[i] + " " + b2[i + 1]]; d2[i:i + 2] = [d2[i] + d2[i + 1]]; del src2[i + 1]
+            beats, src, durs = b2, src2, d2
     coverage, shots = [], []
     from .parse import parse as fog_parse
     base_tod = None
@@ -452,6 +481,11 @@ def from_rules(text: str, app: dict | None = None, seed: int = 0) -> LiteralDrea
             if re.match(r"[^.,]{0,12}\b(?:at the (?:far )?end|in the distance|far away|far off|on the horizon)\b", beat[e:e + 40]):
                 ent.relation = "far"
             ents.append(ent); by_pos.append((s, ent))
+        # "the moon was red": a colour said after the thing
+        for m in re.finditer(r"\b(?:the |a |my |her |his )?(\w+) (?:was|were|turned|looked|went) (?:all |bright |deep |dark )?(\w+)\b", beat):
+            x = next((x for x in ents if m.group(1) in x.said.split()), None)
+            if x and m.group(2) in COLOURS and x.kind != "person":
+                x.colour = m.group(2)
         # relations: X on/under/around Y, Y full of X, X in my hands
         for m in re.finditer(r"(\w+) (?:were |was |are |is )?(?:\w+ing )?(on|under|around|beside|next to|on top of|in|into) (?:the |a |my |her |his )?(\w+)", beat):
             a = next((x for x in ents if m.group(1) in x.said.split()), None)
@@ -508,6 +542,13 @@ def from_rules(text: str, app: dict | None = None, seed: int = 0) -> LiteralDrea
                 prev = next((e for e in shots[-1].entities if e["id"] == pid), None)
                 if prev:
                     ents.append(Entity(**{**prev, "action": None, "primary": False})); dreamer["with_"].append(pid)
+        _carry_over(shots, ents, dreamer, place, beat, tr)
+        _pronoun_actions(beat, ents)
+        # "with my best friend": they are the dreamer's company
+        for x in ents:
+            if x.kind == "person" and x.id not in dreamer["with_"] and re.search(
+                    r"\bwith (?:my |our |her |his )?(?:\w+ )?" + re.escape(x.said.split()[-1]) + r"\b", beat) and re.search(r"\b(?:i|we)\b", beat):
+                dreamer["with_"].append(x.id)
         dreamer["action"] = dreamer["action"] or ("sit" if place in ("plane_cabin", "train_car", "classroom") else "stand")
         if dreamer["action"] == "drive" or any(x.what in ("car", "boat", "bus") and re.search(r"\b(in|driving|drove|rowing|in a)\b.{0,12}" + x.said, beat) for x in ents):
             veh = next((x for x in ents if x.what in ("car", "boat", "bus", "bicycle", "horse")), None)
@@ -517,6 +558,16 @@ def from_rules(text: str, app: dict | None = None, seed: int = 0) -> LiteralDrea
                     dreamer["action"] = "sit"
         if tr:          # "the bridge turned into a river": the bridge is gone in this shot
             ents = [x for x in ents if x.said.split()[-1] != re.search(r"(\w+) (?:turned|changed|morphed|transformed) into", beat).group(1)]
+            # "my friend jumped in and turned into a fish": the person becomes the thing
+            into_ent = next((x for x in ents if x.kind != "person" and tr.group(1) in x.said.split()), None)
+            if into_ent:
+                before = beat[:tr.start()]
+                who = [x for x in ents if x.kind == "person" and x.what != "crowd" and x.said in before]
+                if who:
+                    p_ = max(who, key=lambda x: before.rfind(x.said))
+                    ents.remove(p_); into_ent.said = f"{into_ent.said} (was {p_.said})"; into_ent.primary = True
+                    dreamer["with_"] = [i for i in dreamer["with_"] if i != p_.id]
+                    shot.gone = shot.gone + [p_.id]
             by_pos = [(p_, x) for p_, x in by_pos if x in ents]
         if re.search(r"doors? opened (?:into|onto)", beat):
             ents = [x for x in ents if x.what != "door"]; by_pos = [(p_, x) for p_, x in by_pos if x.what != "door"]
@@ -534,12 +585,25 @@ def from_rules(text: str, app: dict | None = None, seed: int = 0) -> LiteralDrea
                 if kind == "stretch" and m.group(1) in ("hallway", "corridor", "road", "street", "it", "room", "stairs"):
                     ev["target"] = "place"
                 shot.events.append(ev)
-                coverage.append(dict(phrase=m.group(0), drawn_as=_event_desc(ev), status="drawn" if kind in ("stretch", "fill", "fall_out", "transform", "open_into", "indifference") else "approx", shot=si))
+                coverage.append(dict(phrase=m.group(0), drawn_as=_event_desc(ev), status="drawn" if kind in ("stretch", "fill", "flooded", "fall_out", "transform", "open_into", "indifference") else "approx", shot=si))
+        # once a place has flooded it stays flooded for the rest of the scene
+        if shots and shots[-1].place == place and any(ev["kind"] in ("fill", "flooded") for ev in shots[-1].events) \
+                and not any(ev["kind"] in ("fill", "flooded") for ev in shot.events):
+            shot.events.append(dict(kind="flooded", said="(still flooded)", args=["water"]))
+        if any(ev["kind"] in ("fill", "flooded") for ev in shot.events):
+            ents = [x for x in ents if x.what != "water"]
         # who the shot is about
         _pick_primary(ents, dreamer)
         shot.entities = [asdict(x) for x in ents]
         shot.dreamer = dreamer
         shot.camera = _camera_for(shot, dreamer, ents)
+        # coverage: the nth shot in a row in the same place cuts to a new angle (compose.py reads "cut")
+        run_len = 0
+        for p_ in reversed(shots):
+            if p_.place != place:
+                break
+            run_len += 1
+        shot.camera["cut"] = run_len
         for x in ents:
             desc = (f"{x.colour} " if x.colour else "") + ("giant " if x.scale >= 2 else "tiny " if x.scale <= 0.4 else "") + x.what.replace("_ext", "")
             if x.kind == "person":
@@ -550,11 +614,75 @@ def from_rules(text: str, app: dict | None = None, seed: int = 0) -> LiteralDrea
         if dreamer["action"] not in ("stand",):
             coverage.append(dict(phrase=f"I was {dreamer['action']}…", drawn_as=f"camera: {shot.camera['move']}", status="drawn", shot=si))
         shots.append(shot)
-    if app and app.get("scenes"):
-        for sh, sc in zip(shots, app["scenes"]):
-            sh.duration_s = float(sc.get("duration_s", 6))
+    for sh, k, d in zip(shots, src, durs):
+        sh.src_scene = k
+        if d:
+            sh.duration_s = round(d, 2)
     coverage += _missing_nouns(full, coverage)
     return LiteralDream(text=text.strip(), shots=[asdict(s) for s in shots], coverage=coverage, seed=seed)
+
+
+NO_CARRY = {"hands", "teeth", "fire"}
+
+
+def _carry_over(shots, ents, dreamer, place, beat, tr):
+    """Continuity between shots, as in a film: in the same place, whoever and whatever was there is still there.
+    After a cut to a new place, a person comes along only if the beat points back at them ("she", "he", "they")."""
+    if not shots:
+        return
+    prev = shots[-1]
+    have_ids = {x.id for x in ents}
+    have_what = {x.what for x in ents if x.kind != "person"}
+    gone = set()
+    if re.search(r"\b(?:left|disappeared|vanished|was gone|were gone)\b", beat):
+        gone |= set(re.findall(r"(\w+) (?:left|disappeared|vanished|was gone|were gone)\b", beat))
+    same_place = prev.place == place
+    # a pronoun, "we", or a transformation (the world changed around the same people) brings people along
+    pronoun = re.search(r"\b(?:she|her|he|him|they|them|we|us)\b", beat) or tr
+    gone_ids = set(prev.gone)
+    for p_ in shots:
+        gone_ids |= set(p_.gone)
+    for e in prev.entities:
+        if e["id"] in gone_ids:
+            continue
+        if e["id"] in have_ids or e["what"] in NO_CARRY or e.get("relation") == "in_hands":
+            continue
+        if any(g in e["said"].split() or g == e["what"] for g in gone):
+            continue
+        if e["kind"] != "person" and e["what"] in have_what:
+            continue
+        if same_place or (pronoun and e["kind"] == "person" and e["what"] not in ("crowd",)):
+            c = dict(e, primary=False)
+            if not same_place:
+                c.update(relation=None, on=None, action=None, target=None)
+            ents.append(Entity(**c)); have_ids.add(c["id"])
+    if same_place:
+        if dreamer["action"] is None and prev.dreamer.get("action") not in (None, "stand", "reach"):
+            dreamer["action"] = prev.dreamer["action"]          # still doing what they were doing
+        if prev.dreamer.get("vehicle") and not dreamer.get("vehicle") and any(x.id == prev.dreamer["vehicle"] for x in ents) \
+                and not re.search(r"\b(?:got out|stopped|left the|jumped out)\b", beat):
+            dreamer["vehicle"] = prev.dreamer["vehicle"]
+    if same_place or pronoun:
+        for pid in prev.dreamer.get("with_", []):
+            if pid not in dreamer["with_"] and any(x.id == pid for x in ents):
+                dreamer["with_"].append(pid)
+
+
+def _pronoun_actions(beat, ents):
+    """'he looked up and waved at me': the action belongs to the person the pronoun points back to."""
+    people = [x for x in ents if x.kind == "person" and x.what not in ("crowd",)]
+    if not people:
+        return
+    for clause in _clauses(beat):
+        m = re.match(r"\s*(?:and |but |then )?(she|he|they)\b", clause)
+        if not m:
+            continue
+        who = people[0] if len(people) == 1 else next((x for x in people if x.action is None), people[0])
+        for s_, e_, act, ph in _lexicon_hits(clause, ACTIONS):
+            if who.action is None or act in ("chase", "wave", "dance", "fall", "fly", "swim"):
+                who.action = act
+            if re.search(r"\b(me|at me|after me|towards me|toward me)\b", clause[s_:]) or act == "chase":
+                who.target = "dreamer"
 
 
 def _event_desc(ev):
@@ -562,6 +690,7 @@ def _event_desc(ev):
     k = ev["kind"]
     if k == "stretch": return "the space stretches away as you look"
     if k == "fill": return f"{a[0]} rises through the shot"
+    if k == "flooded": return f"the place is flooded with {a[0] if a[0] not in ('it', 'something') else 'water'}"
     if k == "fall_out": return f"{a[0]} falling into your hands"
     if k == "transform": return f"{a[0]} into {a[1]} (dissolve between shots)"
     if k == "open_into": return f"doors open onto {a[0]}"
@@ -701,6 +830,13 @@ def _validated(text, data, seed):
         _pick_primary(ents, dreamer)
         shot.entities = [asdict(x) for x in ents]
         shot.camera = _camera_for(shot, dreamer, ents)
+        # coverage: the nth shot in a row in the same place cuts to a new angle (compose.py reads "cut")
+        run_len = 0
+        for p_ in reversed(shots):
+            if p_.place != place:
+                break
+            run_len += 1
+        shot.camera["cut"] = run_len
         shots.append(asdict(shot))
     if not shots:
         return None

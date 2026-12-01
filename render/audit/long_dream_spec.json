@@ -1,0 +1,428 @@
+{
+ "version": 1,
+ "id": "d_7",
+ "created_at": "2026-12-01T05:17:33.796Z",
+ "input": {
+  "mode": "rules",
+  "transcript": "I was at my old school, walking down a long hallway with my best friend. We went into the gym and it was full of water. A huge whale was swimming in the middle and everyone was watching from the stands. Then my friend jumped in and turned into a fish. I tried to follow her but the water was freezing. Suddenly I was standing on a beach at night and the moon was red. My dad was there building a sandcastle. He looked up and waved at me. Then the tide came in and the whole beach turned into a city. I was running through the streets and a black dog was chasing me. I climbed onto a rooftop and started flying over the city. Finally I landed in my grandmother's kitchen and she was making tea."
+ },
+ "title": "The room, followed",
+ "summary": "I was at my old school, walking down a long hallway with my best friend. We went into the gym and it was full of water. A huge whale was…",
+ "look": {
+  "fog": 0.55,
+  "fps": 8,
+  "grain": 0.38,
+  "echo": 0.42,
+  "vignette": 0.55,
+  "style": "natural",
+  "saturation": 0.72,
+  "tint": "#b2423a",
+  "light": "interior",
+  "weird": 0.57
+ },
+ "mood": [],
+ "scenes": [
+  {
+   "text": "I was at my old school, walking down a long hallway with my best friend. We went into the gym and it was full of water. A huge whale was swimming in the middle and everyone was watching from the stands.",
+   "setting": "room",
+   "elements": [
+    "figure",
+    "crowd"
+   ],
+   "light": "interior",
+   "motion": "drift",
+   "duration_s": 6,
+   "people": [
+    "k_friend"
+   ]
+  },
+  {
+   "text": "Then my friend jumped in and turned into a fish. I tried to follow her but the water was freezing.",
+   "setting": "room",
+   "elements": [
+    "figure"
+   ],
+   "light": "interior",
+   "motion": "drift",
+   "duration_s": 6,
+   "people": [
+    "k_friend"
+   ]
+  },
+  {
+   "text": "Suddenly I was standing on a beach at night and the moon was red. My dad was there building a sandcastle. He looked up and waved at me.",
+   "setting": "water",
+   "elements": [
+    "moon",
+    "figure"
+   ],
+   "light": "night",
+   "motion": "drift",
+   "duration_s": 6,
+   "people": [
+    "k_father"
+   ]
+  },
+  {
+   "text": "Then the tide came in and the whole beach turned into a city. I was running through the streets and a black dog was chasing me. I climbed onto a rooftop and started flying over the city. Finally I landed in my grandmother's kitchen and she was making tea.",
+   "setting": "water",
+   "elements": [
+    "figure"
+   ],
+   "light": "night",
+   "motion": "chase",
+   "duration_s": 6,
+   "people": [
+    "k_grandmother"
+   ]
+  }
+ ],
+ "cues": [
+  {
+   "kind": "setting",
+   "phrase": "school",
+   "effect": "room",
+   "value": "room",
+   "at": [
+    16,
+    22
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "hallway",
+   "effect": "corridor",
+   "value": "corridor",
+   "at": [
+    44,
+    51
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "friend",
+   "effect": "a figure",
+   "value": "+figure",
+   "at": [
+    65,
+    71
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "swimming",
+   "effect": "water",
+   "value": "water",
+   "at": [
+    137,
+    145
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "everyone",
+   "effect": "crowd",
+   "value": "+crowd",
+   "at": [
+    164,
+    172
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "friend",
+   "effect": "a figure",
+   "value": "+figure",
+   "at": [
+    211,
+    217
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "beach",
+   "effect": "water",
+   "value": "water",
+   "at": [
+    331,
+    336
+   ]
+  },
+  {
+   "kind": "light",
+   "phrase": "night",
+   "effect": "night",
+   "value": "night",
+   "at": [
+    340,
+    345
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "moon",
+   "effect": "moon",
+   "value": "+moon",
+   "at": [
+    354,
+    358
+   ]
+  },
+  {
+   "kind": "style",
+   "phrase": "red",
+   "effect": "red tint",
+   "value": "tint:#b2423a",
+   "at": [
+    363,
+    366
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "dad",
+   "effect": "a figure",
+   "value": "+figure",
+   "at": [
+    371,
+    374
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "building",
+   "effect": "city",
+   "value": "city",
+   "at": [
+    385,
+    393
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "beach",
+   "effect": "water",
+   "value": "water",
+   "at": [
+    474,
+    479
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "city",
+   "effect": "city",
+   "value": "city",
+   "at": [
+    494,
+    498
+   ]
+  },
+  {
+   "kind": "motion",
+   "phrase": "running",
+   "effect": "chase",
+   "value": "chase",
+   "at": [
+    506,
+    513
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "streets",
+   "effect": "city",
+   "value": "city",
+   "at": [
+    526,
+    533
+   ]
+  },
+  {
+   "kind": "motion",
+   "phrase": "chasing",
+   "effect": "chase",
+   "value": "chase",
+   "at": [
+    554,
+    561
+   ]
+  },
+  {
+   "kind": "motion",
+   "phrase": "flying",
+   "effect": "flying",
+   "value": "flying",
+   "at": [
+    603,
+    609
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "city",
+   "effect": "city",
+   "value": "city",
+   "at": [
+    619,
+    623
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "grandmother",
+   "effect": "a figure",
+   "value": "+figure",
+   "at": [
+    648,
+    659
+   ]
+  },
+  {
+   "kind": "setting",
+   "phrase": "kitchen",
+   "effect": "room",
+   "value": "room",
+   "at": [
+    662,
+    669
+   ]
+  },
+  {
+   "kind": "people",
+   "value": "k_father",
+   "phrase": "My dad",
+   "effect": "Father, known",
+   "at": [
+    368,
+    374
+   ]
+  },
+  {
+   "kind": "people",
+   "value": "k_grandmother",
+   "phrase": "my grandmother",
+   "effect": "Grandmother, known",
+   "at": [
+    645,
+    659
+   ]
+  },
+  {
+   "kind": "people",
+   "value": "k_friend",
+   "phrase": "my best friend",
+   "effect": "Friend, known",
+   "at": [
+    57,
+    71
+   ]
+  },
+  {
+   "kind": "people",
+   "value": "k_friend",
+   "phrase": "my friend",
+   "effect": "Friend, known",
+   "at": [
+    208,
+    217
+   ]
+  }
+ ],
+ "overrides": {},
+ "read_by": "device",
+ "seed": 7,
+ "people": [
+  {
+   "id": "k_father",
+   "mentions": [
+    {
+     "phrase": "My dad",
+     "at": [
+      368,
+      374
+     ]
+    }
+   ],
+   "scenes": [
+    2
+   ],
+   "identity": "known_clear",
+   "identity_source": "default",
+   "emotion": null,
+   "who": "My dad",
+   "ref": null,
+   "relation": "father",
+   "minor": false,
+   "face_clarity": 0.9,
+   "likeness": "generic",
+   "photo_ref": null
+  },
+  {
+   "id": "k_grandmother",
+   "mentions": [
+    {
+     "phrase": "my grandmother's",
+     "at": [
+      645,
+      659
+     ]
+    }
+   ],
+   "scenes": [
+    3
+   ],
+   "identity": "known_clear",
+   "identity_source": "default",
+   "emotion": null,
+   "who": "my grandmother",
+   "ref": null,
+   "relation": "grandmother",
+   "minor": false,
+   "face_clarity": 0.9,
+   "likeness": "generic",
+   "photo_ref": null
+  },
+  {
+   "id": "k_friend",
+   "mentions": [
+    {
+     "phrase": "my best friend",
+     "at": [
+      57,
+      71
+     ]
+    },
+    {
+     "phrase": "my friend",
+     "at": [
+      208,
+      217
+     ]
+    }
+   ],
+   "scenes": [
+    0,
+    1
+   ],
+   "identity": "known_clear",
+   "identity_source": "default",
+   "emotion": null,
+   "who": "my best friend",
+   "ref": null,
+   "relation": "friend",
+   "minor": false,
+   "face_clarity": 0.9,
+   "likeness": "generic",
+   "photo_ref": null
+  }
+ ],
+ "dreamer": {
+  "seen": false,
+  "as_child": false,
+  "emotion": null,
+  "photo_ref": null
+ },
+ "prompt": "I was at my old school, walking down a long hallway with my best friend. We went into the gym and it was full of water. A huge whale was swimming in the middle and everyone was watching from the stands. [room; figure, crowd; interior light] → Then my friend jumped in and turned into a fish. I tried to follow her but the water was freezing. [room; figure; interior light] → Suddenly I was standing on a beach at night and the moon was red. My dad was there building a sandcastle. He looked up and waved at me. [water; moon, figure; night light] → Then the tide came in and the whole beach turned into a city. I was running through the streets and a black dog was chasing me. I climbed onto a rooftop and started flying over the city. Finally I landed in my grandmother's kitchen and she was making tea. [water; figure; night light; chase]. People: the dreamer's dad (face clearly seen); the dreamer's grandmother (face clearly seen); the dreamer's best friend (face clearly seen). Pseudo-realistic, photographic, 35mm, muted natural colour, colour cast #b2423a, thick dreamlike fog, soft diffusion, details dissolving into mist, film grain, gentle vignette, low frame rate 8fps, slight frame ghosting, dream logic.",
+ "negative_prompt": "cartoon, illustration, anime, crisp HDR, oversharpened, text, captions, watermark, logo, extra limbs, distorted faces, clean digital look"
+}

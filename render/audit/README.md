@@ -37,3 +37,12 @@ python3 audit/run_all.py /tmp/v4 [id ...]         # the full three-stage pipelin
 
 `run_all.py` reads `FRAMES`, `RES` and `SPP` from the environment (defaults 10, 960x540, 24) and runs rules-only,
 so it needs no API key. On CPU a full run of all ten takes about 80 minutes.
+
+## Long dream (v7)
+
+`long_dream_spec.json` is a 12-part dream built by the app (school, a gym full of water, a whale, a friend turning
+into a fish, a red moon over a beach, dad waving, the beach turning into a city, a dog chase, flying, grandmother's
+kitchen). Since v7 every part is its own shot: `long_dream_literal.jpg` is stage 1 of each shot, `long_dream_dream.jpg`
+the finished frames. Render it with
+`python3 -m dreamrender.pipeline --app-spec audit/long_dream_spec.json --out /tmp/long --frames 8 --res 640x360 --samples 16 --rules-only`
+(about 14 minutes on CPU). The audit scores above are from v4 and haven't been re-run under v7's per-beat shots.

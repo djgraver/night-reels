@@ -555,7 +555,7 @@ def prop(pid, loc, facing=0.0, scale=1.0, colour=None, name="prop", count=1, sup
         conc = mat(f"{name}_c", (0.5, 0.48, 0.45), 0.85, noise_var=0.3)
         B((9, 200, 0.6), conc, (0, 0, -0.3)); top = 0
     elif pid == "moon":
-        m = emissive(f"{name}_moon", (0.95, 0.92, 0.82), 4.0)
+        m = emissive(f"{name}_moon", col(colour, (0.95, 0.92, 0.82)) if colour else (0.95, 0.92, 0.82), 4.0)
         Sp(1, m); top = 0
     elif pid == "sun":
         Sp(1, emissive(f"{name}_sun", (1, 0.85, 0.6), 30)); top = 0
@@ -858,6 +858,18 @@ def build_template(name, shot):
     if shot.get("sky_colour"):
         c = col(shot["sky_colour"], (0.5, 0.5, 0.5))
         world_flat(tuple(v * 0.7 for v in c), 1.0, top=tuple(v * 0.35 for v in c))
+    # "the moon was red": tint the template's own moon
+    moon = next((e for e in shot["entities"] if e["what"] == "moon" and e.get("colour")), None)
+    if moon and "moonsurf" in bpy.data.materials:
+        c = col(moon["colour"], (0.9, 0.88, 0.82))
+        nodes = bpy.data.materials["moonsurf"].node_tree.nodes
+        b = nodes.get("Principled BSDF")
+        for ln in list(b.inputs["Emission Color"].links):
+            bpy.data.materials["moonsurf"].node_tree.links.remove(ln)
+        b.inputs["Emission Color"].default_value = (*c, 1.0)
+        if b.inputs["Base Color"].links:
+            bpy.data.materials["moonsurf"].node_tree.links.remove(b.inputs["Base Color"].links[0])
+        b.inputs["Base Color"].default_value = (*c, 1.0)
     return path
 
 
@@ -1279,7 +1291,36 @@ def build(shot, seed=0):
                 c, t = path[k]
                 t2 = Vector(t).lerp(Vector(primary) + Vector((0, 0, 0.9)), 0.55)
                 path[k] = (c, tuple(t2))
+        _coverage(shot, path, Vector(primary), dims, template_path)
     return path, ents
+
+
+def _coverage(shot, path, subject, dims, template_path):
+    """Film coverage: when several shots happen in the same place, later ones cut in closer or to a side angle
+    on what the shot is about, instead of repeating the same frame."""
+    cut = int(shot.get("camera", {}).get("cut", 0) or 0)
+    view = shot["camera"].get("view", "pov")
+    if not cut or path.get("follow") or view in ("fall", "fly", "look_back") or shot["place"] in ("lift", "space"):
+        return
+    aim = subject + Vector((0, 0, 0.9))
+    half_w = (dims.get("w", 0) / 2 - 0.5) if dims.get("w") else None
+    for k in ("start", "end"):
+        c, t = Vector(path[k][0]), Vector(path[k][1])
+        to = aim - c; to.z = 0
+        dist = to.length
+        if dist < 1.0:
+            continue
+        if cut % 2 == 1 or template_path:                  # closer
+            c2 = c + to.normalized() * min(dist * (0.3 if template_path else 0.45), dist - 1.2)
+        else:                                                # side angle
+            side = to.normalized().cross(Vector((0, 0, 1))) * min(1.6, dist * 0.3) * (1 if cut % 4 == 2 else -1)
+            c2 = c + side + to.normalized() * min(dist * 0.2, 1.5)
+        c2.z = c.z
+        if half_w is not None:
+            c2.x = max(-half_w, min(half_w, c2.x))
+        path[k] = (tuple(c2), tuple(t.lerp(aim, 0.85)))
+    if cut % 2 == 1 and not template_path:
+        path["lens"] = round(path.get("lens", 30) * 1.25, 1)
 
 
 def _vehicle_ride(shot, ents, path):
@@ -1345,6 +1386,11 @@ def _events(shot, path, dims):
             o = plane((0, d / 2, 0.02), (w, d), m)
             o.name = "fill_surface"
             ANIMATORS.append(lambda t, i, o=o: setattr(o.location, "z", 0.02 + 1.15 * t))
+        elif ev["kind"] == "flooded":
+            w, d = dims.get("w", 30), dims.get("d", 30)
+            m = mat("fill", (0.08, 0.25, 0.3), 0.02, transmission=0.85, ior=1.33)
+            o = plane((0, d / 2, 0.95 if dims.get("h") else 0.4), (w, d), m)
+            o.name = "flood_surface"
 
 
 def _weather(shot, frame_cam):

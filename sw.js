@@ -4,7 +4,7 @@
    - everything else: cache first, then network (and kept for next time).
    - updates: the new worker waits until the page says "SKIP_WAITING" (the "Tap to update" bar).
    Every path is relative to this file, so it works from a subfolder such as GitHub Pages /night-reels/. */
-const CACHE = "night-reels-v6";
+const CACHE = "night-reels-v7";
 const PRECACHE = [
   "./",
   "./index.html",

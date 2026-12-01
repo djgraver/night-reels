@@ -617,7 +617,8 @@ function buildSpec(text, mode, seed){
     cur.s+=c.s; cur.end=c.at+c.s.length;
   }
   // merge to max 4 scenes
-  while(groups.length>4){ const g=groups.pop(); groups[groups.length-1].s+=g.s; groups[groups.length-1].end=g.end }
+  // up to 12 scenes: past that, merge the shortest neighbouring pair (never drop the end of the dream)
+  while(groups.length>12){ let k=0,best=Infinity; for(let i=0;i<groups.length-1;i++){ const n=groups[i].s.length+groups[i+1].s.length; if(n<best){best=n;k=i} } groups[k].s+=groups[k+1].s; groups[k].end=groups[k+1].end; groups.splice(k+1,1) }
   if(!groups.length) groups.push({s:t,at:0,end:t.length});
 
   let prevSetting="open", prevLight=globalLight;
@@ -1180,7 +1181,7 @@ async function claudeRead(sample, spec){
   const sys=`You read dream reports for an app that turns them into short foggy, low-frame-rate, pseudo-realistic videos.
 Return ONLY JSON with this shape:
 {"title": string (2-6 words, evocative, no quotes),
- "scenes": [{"text": string (the part of the report this scene covers, verbatim-ish), "setting": one of ${JSON.stringify(SETTINGS)}, "elements": subset of ${JSON.stringify(ELEMENTS)}, "light": one of ${JSON.stringify(LIGHTS)}, "motion": one of ${JSON.stringify(MOTIONS)}}] (1-4 scenes, in order),
+ "scenes": [{"text": string (the part of the report this scene covers, verbatim-ish), "setting": one of ${JSON.stringify(SETTINGS)}, "elements": subset of ${JSON.stringify(ELEMENTS)}, "light": one of ${JSON.stringify(LIGHTS)}, "motion": one of ${JSON.stringify(MOTIONS)}}] (one scene per beat or change of place, 1-12 scenes, in order; together they must cover the whole report, nothing left out),
  "clarity": "high" | "low" | "unstated"  (only "high" if the dreamer explicitly says it was clear/vivid/sharp; "low" if they say hazy/blurry/can't remember),
  "style": one of ${JSON.stringify(STYLES)} or null (only if the dreamer explicitly names a visual style or colour treatment),
  "mood": array of up to 3 of ["fear","calm","sad","joy","uncanny","longing"],
@@ -1194,7 +1195,7 @@ function mergeClaude(spec,c){
   if(!c||typeof c!=="object") return spec;
   const s=structuredClone(spec);
   if(Array.isArray(c.scenes)&&c.scenes.length){
-    s.scenes=c.scenes.slice(0,4).map(x=>({
+    s.scenes=c.scenes.slice(0,12).map(x=>({
       text:String(x.text||"").slice(0,400),
       setting:SETTINGS.includes(x.setting)?x.setting:"open",
       elements:(Array.isArray(x.elements)?x.elements:[]).filter(e=>ELEMENTS.includes(e)),

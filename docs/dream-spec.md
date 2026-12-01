@@ -25,7 +25,7 @@ Source of truth: `index.html` (repo root) (search "DREAM SPEC" and "RENDERER SEA
   "mood": ["fear","calm","sad","joy","uncanny","longing"],
   "scenes": [ { "text": "...", "setting": "corridor|room|water|city|forest|field|mountains|open|underwater",
                 "elements": ["moon","sun","stars","house","door","stairs","figure","crowd","birds","rain","snow","trees","road","glow"],
-                "light": "...", "motion": "drift|falling|flying|chase|recede", "duration_s": 6 } ],   // 1-4 scenes
+                "light": "...", "motion": "drift|falling|flying|chase|recede", "duration_s": 6 } ],   // 1-12 scenes, covering the whole report
   "cues": [ { "kind": "clarity|style|mood|setting|motion|light", "phrase": "hazy", "effect": "more fog", "at": [start,end] } ],
   "prompt": "text-to-image/video prompt built from scenes + look",
   "negative_prompt": "cartoon, illustration, crisp HDR, ...",
@@ -94,8 +94,12 @@ So an HTTP endpoint can't be reached from the artifact itself. Two routes are wi
 
 The pipeline reads the **scenes** for content and the **look** for treatment:
 
-1. **Literal** (`render/dreamrender/literal.py`): each scene's `text` (or the transcript, split at changes of place and
-   at "turned into") becomes a shot with a place, the dreamer's action, people, animals, props, relations and events.
+1. **Literal** (`render/dreamrender/literal.py`): every beat of every scene's `text` (or of the transcript) becomes its
+   own shot, in order, like a film: sentence ends, "then" / "suddenly" turns, changes of place and "turned into" all
+   cut. Each shot has a place, the dreamer's action, people, animals, props, relations and events; people and things
+   stay in the room from shot to shot, and later shots in the same place cut to a closer or side angle. Up to 12 shots;
+   past that, neighbouring beats share a shot, so no part of the dream is dropped. Each shot records `src_scene`, the
+   app scene it came from, and gets that scene's content mitigations.
    This is richer than `scenes[].setting/elements`, which stay as hints for the in-browser preview.
 2. **Weird** (`weird.py`): `look.weird` (or the default from the words).
 3. **Dreamlike** (`stylize.py`, `animate.py`): `look.fog`, `fps`, `grain`, `echo`, `vignette`, `style`, `saturation`,

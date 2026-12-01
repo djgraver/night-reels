@@ -10,7 +10,7 @@ dream text / app spec
    ├─ rating.py      content gate (unchanged): abort, or mitigate. Nothing below runs on an aborted dream.
    │
    ├─ 1 LITERAL      what the dreamer described, at real scale
-   │    literal.py   dream -> shots (one per change of place / "turned into"), each with a place, the dreamer's action,
+   │    literal.py   dream -> shots (one per beat, up to 12, like a film; nothing dropped), each with a place, the dreamer's action,
    │                 people (who, clothes, colour, action, animal head), animals, props (colour, size, count, on fire,
    │                 floating), relations (on, around, in my hands, following me) and events (stretching, filling with
    │                 water, falling out, doors opening onto). Claude fills it when a key is set; the rules reader is the floor.

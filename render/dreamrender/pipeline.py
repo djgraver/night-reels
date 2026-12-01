@@ -159,7 +159,9 @@ def run_stages(app: dict, outdir: str, frames=12, res=(960, 540), samples=32, us
     for i, (shot, shot2) in enumerate(zip(lit.shots, shots2)):
         sdir = os.path.join(outdir, f"s{i}")
         look, dur = looks[min(i, len(looks) - 1)]
-        mits = scene_mitigations(content, i) if content else []
+        # mitigations were decided per app scene; a shot inherits its source scene's (text-only: whole-dream ones)
+        src = shot.get("src_scene")
+        mits = scene_mitigations(content, src if src is not None else -1) if content else []
         look = veil_look(look, mits)
         s1 = os.path.join(sdir, "stage1_literal")          # the hero frame of the pure literal shot
         s1w = os.path.join(sdir, "stage1_frames")          # all frames, with stage 2's scene layer built in
