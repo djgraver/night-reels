@@ -135,7 +135,27 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .rec{display:inline-flex;align-items:center;gap:6px}
 .rec::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--moth)}
 .paused .rec::before{background:var(--faint)}
-.reading-bar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim)}
+.status{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:rgba(10,12,23,.35)}
+.status-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.status-head strong{font-size:15px}
+.status-eta{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;color:var(--dim);font-variant-numeric:tabular-nums}
+.status[data-state="need"]{border-color:var(--moth)}
+.status-bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.status-bar i{display:block;height:100%;width:0;background:var(--moth);transition:width .4s linear}
+.status[data-state="done"] .status-bar{display:none}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:18px 1fr;gap:10px;align-items:start;font-size:13.5px;color:var(--faint)}
+.steps li .mk{width:14px;height:14px;margin-top:2px;border-radius:50%;border:2px solid var(--faint);box-sizing:border-box;display:grid;place-items:center;font-size:9px;line-height:1}
+.steps li[data-s="run"]{color:var(--mist)} .steps li[data-s="run"] .mk{border-color:var(--faint);border-top-color:var(--moth);animation:spin 1s linear infinite}
+.steps li[data-s="done"]{color:var(--dim)} .steps li[data-s="done"] .mk{border-color:var(--moth);background:var(--moth);color:var(--moth-ink)} .steps li[data-s="done"] .mk::after{content:"✓";font-weight:700}
+.steps li[data-s="need"]{color:var(--mist)} .steps li[data-s="need"] .mk{border-color:var(--moth)} .steps li[data-s="need"] .mk::after{content:"!";color:var(--moth);font-weight:700}
+.steps li[data-s="off"] .mk{border-style:dashed}
+.steps li small{display:block;font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.4}
+.ask{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.ask .q{display:flex;flex-direction:column;gap:8px}
+.ask .q p{margin:0;font-size:14px}
+.ask .note{margin:0}
+.ask .row{gap:8px}
 .spinner{width:14px;height:14px;border-radius:50%;border:2px solid var(--faint);border-top-color:var(--moth);animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .scenes{display:flex;gap:6px;flex-wrap:wrap}
@@ -161,13 +181,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--dim)}
 .legend span::before{content:"";display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:middle;background:var(--kc)}
 
-details.spec{border:1px solid var(--line);border-radius:12px;padding:0 14px}
-details.spec summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:center;list-style:none}
-details.spec summary::-webkit-details-marker{display:none}
-details.spec summary::after{content:"+";font-family:var(--f-mono);color:var(--dim)}
-details.spec[open] summary::after{content:"–"}
-.code{overflow-x:auto;max-height:340px;margin:0 0 12px;background:#0a0c17;border-radius:10px;padding:12px;font:12px/1.5 var(--f-mono);color:#b9c0d6;white-space:pre}
-.seam{font-size:13px;color:var(--dim);margin:0 0 12px}
 
 .feedback{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
 #viewSwitch button[aria-pressed="true"],.feedback .row button[aria-pressed="true"]{background:var(--mist);color:var(--night);border-color:var(--mist)}
@@ -206,7 +219,7 @@ details.spec[open] summary::after{content:"–"}
 .fileb{position:relative;overflow:hidden;display:inline-flex;align-items:center}
 .fileb input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .fileb:focus-within{outline:2px solid var(--moth);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.mic[data-state="listening"] .dot,.spinner{animation:none}}
+@media (prefers-reduced-motion:reduce){.mic[data-state="listening"] .dot,.spinner,.steps li .mk{animation:none!important}.status-bar i{transition:none}}
 /* Result before any dream: just the empty screen */
 #result.idle>:not(.section-head):not(.player){display:none}
 #result.idle .section-head .row,#result.idle .overlay-top{display:none}
@@ -334,6 +347,12 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
           <button class="ghost" id="reseedBtn" type="button" title="Same dream, different take">Another take</button>
         </div>
       </div>
+      <div class="status" id="status" hidden>
+        <div class="status-head"><strong id="stHead" role="status" aria-live="polite"></strong><span class="status-eta" id="stEta"></span></div>
+        <div class="status-bar" aria-hidden="true"><i id="stBar"></i></div>
+        <ol class="steps" id="stSteps"></ol>
+        <div class="ask" id="stAsk" hidden></div>
+      </div>
       <div class="player" id="player">
         <canvas id="stage" width="384" height="288" aria-label="Generated dream"></canvas>
         <video id="clip" hidden loop muted playsinline aria-label="Rendered dream video"></video>
@@ -341,7 +360,6 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
         <div class="overlay-bottom"><span id="sceneCaption"></span></div>
         <div class="idle-msg" id="idleMsg">Your dream plays here once you tell it.</div>
       </div>
-      <div class="reading-bar" id="readingBar" hidden><span class="spinner"></span><span id="readingText">Claude is reading your dream…</span></div>
       <div class="row" id="viewSwitch" hidden><button class="ghost" type="button" id="vRendered" aria-pressed="true">Rendered video</button><button class="ghost" type="button" id="vPreview" aria-pressed="false">Live preview</button></div>
       <figure class="stages" id="stagesFig" hidden><img id="stagesImg" alt="The same moment at each stage: what you described, made strange, then as remembered" loading="lazy"><figcaption><span>1 What you described</span><span>2 Made strange</span><span>3 As remembered</span></figcaption></figure>
       <div class="scenes" id="scenes" aria-label="Scenes"></div>
@@ -380,15 +398,9 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
           <button class="ghost" type="button" data-fb="some" aria-pressed="false">Partly</button>
           <button class="ghost" type="button" data-fb="yes" aria-pressed="false">That's it</button>
         </div>
-        <p class="note">Kept for this session only, ready for the real-person tests.</p>
+        <p class="note">Saved with this night, on this device.</p>
       </div>
 
-      <details class="spec">
-        <summary>Dream spec sent to the render pipeline</summary>
-        <p class="seam">This is the whole hand-off. The preview above is drawn in your browser by a placeholder renderer; the real pipeline takes this same spec and returns a video. <span id="readBy"></span></p>
-        <div class="row" style="margin-bottom:10px"><button class="ghost" id="copySpec" type="button">Copy spec</button></div>
-        <pre class="code" id="specOut"></pre>
-      </details>
     </section>
   </div>
 
@@ -925,7 +937,7 @@ const Placeholder = {
     let running=false, raf=0, cv=null, ctx=null, last=-1, startT=performance.now(), offsetT=0, paused=false;
     let S=spec; let layouts=S.scenes.map((s,i)=>layoutScene(s,S.seed+i*977));
     const bufA=mkCanvas(RW,RH), bufB=mkCanvas(RW,RH), out=mkCanvas(RW,RH);
-    let frame=0, forcedScene=null;
+    let frame=0, forcedScene=null, cap=null;
     const api={
       kind:"live",
       start(canvas){cv=canvas;ctx=cv.getContext("2d");running=true;applyCss();loop()},
@@ -935,9 +947,10 @@ const Placeholder = {
       jump(i){const per=sceneDur();startT=performance.now()-(i*per+0.01)*1000;offsetT=i*per;forcedScene=null;if(paused){offsetT=i*per+0.2;draw(offsetT)}},
       snapshot(){return out.toDataURL("image/jpeg",.8)},
       cssFilter(){return cssFor(look())},
+      stage(c){cap=c||null;applyCss();last=-1},
       onScene:null,
     };
-    function look(){return Object.assign({},S.look,S.overrides||{})}
+    function look(){return Object.assign({},S.look,S.overrides||{},cap||{})}
     function sceneDur(){return S.scenes[0]?.duration_s||6}
     function time(){return paused?offsetT:(performance.now()-startT)/1000}
     function applyCss(){ if(cv) cv.style.filter=cssFor(look()) }
@@ -963,7 +976,10 @@ const Placeholder = {
       }
       o.globalAlpha=1;
       post(o,L,t);
-      ctx.clearRect(0,0,RW,RH); ctx.drawImage(out,0,0);
+      ctx.clearRect(0,0,RW,RH);
+      const w=L.weird??0;   // stage 2 in the preview: rows drift sideways, more the stranger it was
+      if(w>.08){ const amp=w*9, band=4; for(let y=0;y<RH;y+=band){ const dx=Math.sin(y*.035+t*1.1)*amp+Math.sin(y*.11-t*.7)*amp*.35; ctx.drawImage(out,0,y,RW,band,dx-amp*1.4,y,RW+amp*2.8,band) } }
+      else ctx.drawImage(out,0,0);
       if(api.onScene) api.onScene(si);
     }
     return api;
@@ -1296,11 +1312,8 @@ function syncDials(){
 }
 for(const d of DIALS){ $(d.id).addEventListener("input",e=>{ const s=state.current; if(!s) return; s.overrides[d.key]=d.fromUI(+e.target.value); afterTune() }) }
 $("dStyle").addEventListener("change",e=>{const s=state.current;if(!s)return;const v=e.target.value;s.overrides.style=v;s.overrides.saturation={natural:.72,mono:0,noir:0,sepia:0,vhs:.85,vivid:1.35,pastel:.6}[v];afterTune()});
-function afterTune(){ if(!$("clip").hidden) showView("live"); syncDials(); state.renderer?.update?.(state.current); showSpec(); if(!state.current?._example) saveJournal() }
+function afterTune(){ if(!$("clip").hidden) showView("live"); syncDials(); state.renderer?.update?.(state.current); if(!state.current?._example) saveJournal() }
 
-function showSpec(){ const s=state.current; if(!s) return; const {read_by,...rest}=s; $("specOut").textContent=JSON.stringify(Object.assign({},rest,{look:Object.assign({},s.look,s.overrides)}),null,2); $("readBy").textContent= s.read_by==="claude"?"Scenes and prompt were read by Claude; the look comes from your own words.":"Read on this device from keywords." }
-$("copySpec").addEventListener("click",()=>{ const txt=$("specOut").textContent; navigator.clipboard?.writeText(txt).then(()=>toast("Spec copied"),()=>{selectText($("specOut"));toast("Selected. Copy it with your keyboard.")}) ?? (selectText($("specOut")),toast("Selected. Copy it with your keyboard.")) });
-function selectText(el){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)}
 
 /* --- showing a dream --- */
 async function showDream(spec,{scroll}={}){
@@ -1308,14 +1321,16 @@ async function showDream(spec,{scroll}={}){
   $("result").classList.remove("idle"); $("idleMsg").hidden=true;
   $("resH").textContent=(spec._example?"Example · ":"")+spec.title;
   $("transcript").innerHTML=highlight(spec.input.transcript,spec.cues);
-  syncDials(); showSpec(); drawScenePills(); syncFeedback(); renderWho(spec);
+  syncDials(); drawScenePills(); syncFeedback(); renderWho(spec);
   if(state.renderer) state.renderer.stop();
   const r=await Placeholder.render(spec);
   state.renderer=r;
   const cv=$("stage");
-  if(r.kind==="live"){ r.onScene=i=>setScene(i); r.start(cv); state.paused=false; $("playBtn").textContent="Pause"; $("player").classList.remove("paused"); $("recLabel").textContent="Placeholder preview" }
+  const st=STATUS.get(spec);
+  if(r.kind==="live"){ r.onScene=i=>setScene(i); r.stage(st?.cap); r.start(cv); state.paused=false; $("playBtn").textContent="Pause"; $("player").classList.remove("paused") }
   showView(spec._video?"video":"live");
-  if(!spec._video && !spec._rendering) startPipeline(spec);
+  if(!spec._example && !st) runStatus(spec,{fresh:false});
+  drawStatus();
   renderJournal();
 }
 function showView(v){
@@ -1325,19 +1340,10 @@ function showView(v){
   vid.hidden=!useVid; cv.hidden=!!useVid; $("player").classList.toggle("has-video",!!useVid); $("sceneCaption").parentElement.hidden=!!useVid;
   const st=useVid&&s._video.stages; $("stagesFig").hidden=!st; if(st&&$("stagesImg").getAttribute("src")!==st) $("stagesImg").src=st;
   if(useVid){ if(vid.getAttribute("src")!==s._video.src){ vid.src=s._video.src; if(s._video.poster) vid.poster=s._video.poster } vid.style.filter=""; vid.play().catch(()=>{}); $("recLabel").textContent="Rendered by pipeline"; $("fpsLabel").textContent=(s.look.fps)+" fps" }
-  else { vid.pause(); $("recLabel").textContent=state.paused?"Paused":"Placeholder preview"; syncDials() }
+  else { vid.pause(); $("recLabel").textContent=state.paused?"Paused":(STATUS.get(s)?.label||"Preview on this device"); syncDials() }
 }
 $("vRendered").addEventListener("click",()=>showView("video"));
 $("vPreview").addEventListener("click",()=>showView("live"));
-async function startPipeline(spec){
-  spec._rendering=true;
-  try{
-    const res=await PipelineRenderer.render(spec,{onProgress:st=>{ if(state.current!==spec) return; $("readingBar").hidden=false;
-      $("readingText").textContent="Rendering the full video"+(st.eta_s?`, about ${Math.ceil(st.eta_s/60)} min left`:st.progress!=null?` (${Math.round(st.progress*100)}%)`:"…") }});
-    spec._video=res; if(state.current===spec){ $("readingBar").hidden=true; showView("video") }
-  }catch(_){ /* no pipeline yet: the live preview stays */ }
-  finally{ spec._rendering=false }
-}
 let curScene=-1;
 function setScene(i){ if(i===curScene) return; curScene=i; const s=state.current; if(!s) return; $("sceneCaption").textContent=s.scenes[i]?.text||""; document.querySelectorAll(".scene-pill").forEach((p,k)=>p.setAttribute("aria-current",k===i?"true":"false")) }
 function drawScenePills(){
@@ -1348,7 +1354,7 @@ function drawScenePills(){
     b.addEventListener("click",()=>{state.renderer?.jump?.(i);setScene(i)}); el.appendChild(b) });
 }
 $("playBtn").addEventListener("click",()=>{ const r=state.renderer; if(!r?.setPaused) return; state.paused=!state.paused; r.setPaused(state.paused); $("playBtn").textContent=state.paused?"Play":"Pause"; $("player").classList.toggle("paused",state.paused); $("recLabel").textContent=state.paused?"Paused":"Placeholder preview" });
-$("reseedBtn").addEventListener("click",()=>{ const s=state.current; if(!s) return; s.seed=(s.seed*16807+12345)>>>0; state.renderer?.update?.(s); showSpec(); toast("New take") });
+$("reseedBtn").addEventListener("click",()=>{ const s=state.current; if(!s) return; s.seed=(s.seed*16807+12345)>>>0; state.renderer?.update?.(s); toast("New take") });
 
 /* --- feedback --- */
 function syncFeedback(){ const f=state.current?.feedback; document.querySelectorAll("[data-fb]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.fb===f))) }
@@ -1388,18 +1394,177 @@ $("clearJournal").addEventListener("click",async()=>{
   state.journal=[]; renderJournal(); toast("Journal cleared") });
 
 /* --- visualise --- */
+/* --- visualise: the status card says what is happening, how long it will take, and anything it needs from you --- */
+const STATUS=new WeakMap();   // spec -> progress of its render (memory only, never saved)
+const CAP_LITERAL={fog:0,echo:0,grain:.06,weird:0,vignette:.25,style:"natural",saturation:1,fps:12};
+const STEP_DEFS=[
+  {k:"read",label:"Reading what you wrote",t:.9},
+  {k:"people",label:"Checking who was there",t:.5},
+  {k:"literal",label:"Stage 1 of 3 · Building what you described",t:1.8},
+  {k:"weird",label:"Stage 2 of 3 · Making it strange",t:1.8},
+  {k:"fog",label:"Stage 3 of 3 · Adding the dream fog",t:1.8},
+  {k:"video",label:"Full video",t:0},
+];
+const SCENE_NAMES={corridor:"a hallway",room:"a room",water:"water",city:"a city",forest:"woods",field:"a field",mountains:"hills",open:"open ground",underwater:"underwater"};
+const STYLE_NAMES={natural:"natural colour",mono:"black and white",noir:"noir",sepia:"sepia",vhs:"home video",vivid:"vivid colour",pastel:"pastel"};
+function newStatus(){ return {steps:STEP_DEFS.map(d=>Object.assign({},d,{s:"todo",detail:""})),state:"run",cap:CAP_LITERAL,label:"Getting ready",asks:[],dismissed:new Set(),wake:null,headDone:""} }
+const stepOf=(st,k)=>st.steps.find(x=>x.k===k);
+const effLook=s=>Object.assign({},s.look,s.overrides||{});
+const fullRenderMinutes=s=>Math.max(1,s.scenes.length)*5+1;   // render/README.md: about 5 minutes a shot on the render computer
+function plural(n,w){ return n+" "+w+(n===1?"":"s") }
+function stepDetail(k,s){
+  const L=effLook(s), ppl=(s.people||[]).filter(p=>p.id!=="self");
+  if(k==="read") return plural(s.scenes.length,"scene")+", "+(ppl.length?plural(ppl.length,"person").replace("persons","people"):"no one else")+(s.read_by==="claude"?" · read closely by Claude":" · read on this device");
+  if(k==="people"){ const all=(s.people||[]); if(!all.length) return "No one to picture";
+    const one=p=>(p.id==="self"?"you":p.who)+": "+(p.likeness==="photo"?"from a photo":p.minor?"soft generic face, kept PG":p.identity==="obscured"?"face hidden":p.identity==="known_unclear"?"face out of focus":p.relation==="stranger"?"stranger":"stand-in face");
+    return all.slice(0,4).map(one).join(" · ")+(all.length>4?` · +${all.length-4} more`:"") }
+  if(k==="literal") return s.scenes.map(sc=>SCENE_NAMES[sc.setting]||"a place").join(", then ").replace(/^./,c=>c.toUpperCase());
+  if(k==="weird"){ const w=weirdWords(s.input.transcript); const d=DIALS.find(x=>x.key==="weird"); return d.fmt(L.weird).replace(/^./,c=>c.toUpperCase())+" ("+Math.round((L.weird??.45)*100)+"%)"+(w.length?", because you said “"+w[0]+"”":"") }
+  if(k==="fog") return `Fog ${Math.round(L.fog*100)}%, ${L.fps} frames a second, ${STYLE_NAMES[L.style]||L.style}`;
+  return "";
+}
+function etaLeft(st){
+  let left=0; const now=performance.now();
+  for(const x of st.steps){
+    if(x.k==="video"){ if(PipelineRenderer.endpoint&&(x.s==="todo"||x.s==="run")) left+= x.eta!=null? x.eta : st.mins*60; else if(x.s==="run") left+=1; continue }
+    if(x.s==="todo") left+=x.t; else if(x.s==="run") left+=Math.max(.3,x.t-(now-x.started)/1000) }
+  return left;
+}
+function fmtLeft(sec){ return sec<1.5?"Almost done":sec<60?`About ${Math.ceil(sec)} s left`:`About ${Math.ceil(sec/60)} min left` }
+function tickStatus(){
+  const s=state.current, st=s&&STATUS.get(s); if(!st||$("status").hidden||st.state!=="run") return;
+  const left=etaLeft(st); st.total=Math.max(st.total||0,left);
+  $("stEta").textContent=fmtLeft(left); $("stBar").style.width=Math.round((1-left/st.total)*100)+"%";
+}
+setInterval(tickStatus,250);
+function drawStatus(){
+  const s=state.current, st=s&&STATUS.get(s), box=$("status");
+  box.hidden=!st; if(!st) return;
+  box.dataset.state=st.state;
+  const n=st.asks.length;
+  $("stHead").textContent= st.state==="need" ? (n===1?"Needs you: one quick question":`Needs you: ${n} quick questions`) : st.state==="run" ? "Working on your dream" : st.headDone;
+  $("stEta").textContent= st.state==="need" ? "Paused until you answer" : st.state==="done" ? "" : fmtLeft(etaLeft(st));
+  const ol=$("stSteps"); ol.textContent="";
+  for(const x of st.steps){
+    const li=document.createElement("li"); li.dataset.s=x.s; li.dataset.k=x.k;
+    const mk=document.createElement("span"); mk.className="mk"; mk.setAttribute("aria-hidden","true");
+    const tx=document.createElement("div"); tx.textContent=x.label;
+    const word={todo:"not started",run:"in progress",done:"done",need:"needs you",off:"not available"}[x.s];
+    const sr=document.createElement("span"); sr.className="sr"; sr.textContent=" ("+word+")"; sr.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"; tx.appendChild(sr);
+    if(x.detail){ const sm=document.createElement("small"); sm.textContent=x.detail; tx.appendChild(sm) }
+    li.append(mk,tx); ol.appendChild(li) }
+  drawAsks(s,st); tickStatus();
+}
+
+/* questions only you can answer: who was under 18 (keeps the dream PG), and whose face to use */
+function askKey(p){ return p.id==="self"?"self":p.who.toLowerCase().replace(/^(my|our)\s+/,"") }
+function facesToAsk(spec,st){
+  const out=[];
+  for(const p of spec.people||[]){
+    if(p.relation==="stranger") continue;
+    const k=askKey(p); if(st.dismissed.has(k)) continue;
+    if(p.id==="self"){ if(spec.dreamer?.seen && !state.self.photo && !spec.dreamer?.as_child) out.push({kind:"self",p,k}); continue }
+    if(p.minor===null){ out.push({kind:"minor",p,k}); continue }
+    if(p.minor || p.likeness==="photo" || !["known_clear","known_different"].includes(p.identity)) continue;
+    const rp=state.roster.find(r=>r.id===p.ref);
+    out.push({kind:rp&&rp.photo&&!rp.consent?"consent":"photo",p,k,rp});
+  }
+  return out;
+}
+function titleName(who){ const w=who.replace(/^(my|our)\s+/i,"").trim(); return w.charAt(0).toUpperCase()+w.slice(1) }
+function ensureRoster(p,patch){
+  let rp=p.ref&&p.ref!=="self"?state.roster.find(r=>r.id===p.ref):null;
+  if(!rp){ rp={id:"p_"+(++state.pid),name:titleName(p.who),aliases:/^(my|our)\s/i.test(p.who)?p.who:"",relation:REL_LABEL[p.relation]&&p.relation!=="stranger"?p.relation:"other",minor:false,photo:null,consent:false}; state.roster.push(rp) }
+  Object.assign(rp,patch); if(rp.minor){ rp.photo=null; rp.consent=false; FACE_IMG.delete(rp.id) }
+  return rp;
+}
+function btn(label,fn,cls="ghost"){ const b=document.createElement("button"); b.type="button"; b.className=cls; b.textContent=label; b.addEventListener("click",fn); return b }
+function drawAsks(s,st){
+  const el=$("stAsk"); el.textContent=""; el.hidden=!(st.state==="need"&&st.asks.length); if(el.hidden) return;
+  const standIn=a=>btn("Use a stand-in face",()=>{ st.dismissed.add(a.k); recheckStatus() });
+  for(const a of st.asks){
+    const q=document.createElement("div"); q.className="q"; const p=document.createElement("p"); const note=document.createElement("p"); note.className="note";
+    const row=document.createElement("div"); row.className="row"; const name=`<b>${esc(a.p.who)}</b>`;
+    if(a.kind==="minor"){ p.innerHTML=`Was ${name} under 18 in the dream?`; note.textContent="Dreams with anyone under 18 stay PG, and their photo is never used.";
+      row.append(btn("Yes, under 18",()=>{ ensureRoster(a.p,{minor:true}); afterPeople() }), btn("No, an adult",()=>{ ensureRoster(a.p,{minor:false}); afterPeople() })) }
+    else if(a.kind==="self"){ p.textContent="You saw yourself. Add a photo of your face so it looks like you?"; note.textContent="Optional. Photos stay in memory while the app is open and are never saved.";
+      row.append(photoButton("Add your photo",async f=>{ const r=await loadPhoto(f); state.self.photo=r.photo; FACE_IMG.set("self",r.face); afterPeople(r.found?"Face found":"Photo added") }), standIn(a)) }
+    else if(a.kind==="photo"){ p.innerHTML=`Add a photo of ${name} so it looks like them?`; note.textContent="Optional. Without one they get a stand-in face. Photos are never saved.";
+      row.append(photoButton("Add a photo",async f=>{ const r=await loadPhoto(f); const rp=ensureRoster(a.p,{}); rp.photo=r.photo; FACE_IMG.set(rp.id,r.face); afterPeople(r.found?"Face found":"Photo added") }), standIn(a)) }
+    else { p.innerHTML=`Is ${name} OK with their photo being used?`; note.textContent="Only use someone's face if they know and are fine with it.";
+      row.append(btn("Yes, they're OK with it",()=>{ a.rp.consent=true; afterPeople() }), standIn(a)) }
+    q.append(p,note,row); el.appendChild(q) }
+  const anyMinor=st.asks.some(a=>a.kind==="minor");
+  const foot=document.createElement("div"); foot.className="row";
+  foot.append(btn(anyMinor?"Skip, and keep it PG":"Carry on with stand-in faces",()=>{
+    for(const a of st.asks){ if(a.kind==="minor") ensureRoster(a.p,{minor:true}); else st.dismissed.add(a.k) } afterPeople() }));
+  if(anyMinor){ const n=document.createElement("span"); n.className="note"; n.textContent="Anyone not answered is treated as under 18."; foot.append(n) }
+  el.appendChild(foot);
+}
+function recheckStatus(){
+  const s=state.current, st=s&&STATUS.get(s); if(!st||st.state!=="need") return;
+  st.asks=facesToAsk(s,st);
+  if(!st.asks.length){ const w=st.wake; st.wake=null; w&&w() } else drawStatus();
+}
+
+async function runStatus(spec,{fresh}){
+  const st=STATUS.get(spec)||newStatus(); STATUS.set(spec,st); st.mins=fullRenderMinutes(spec);
+  let cur=spec; const live=()=>state.current===cur;
+  const set=(k,s,detail)=>{ const x=stepOf(st,k); x.s=s; if(detail!=null) x.detail=detail; if(s==="run") x.started=performance.now(); drawStatus() };
+  const capTo=(c,label)=>{ st.cap=c; st.label=label; if(live()){ state.renderer?.stage?.(c); if($("clip").hidden) $("recLabel").textContent=state.paused?"Paused":label } };
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  if(!fresh){
+    for(const x of st.steps) if(x.k!=="video"){ x.s="done"; x.detail=stepDetail(x.k,cur) }
+    capTo(null,"Preview on this device");
+  } else {
+    st.total=0; capTo(CAP_LITERAL,"Getting ready");
+    // 1 read the words (Claude reads closely when the app runs on claude.ai)
+    const rd=stepOf(st,"read"); const useClaude=!!(state.sample && $("claudeToggle").checked); let note="";
+    if(useClaude){ rd.label="Claude is reading it closely"; rd.t=12 }
+    set("read","run",useClaude?"Usually 5 to 15 seconds":"");
+    if(useClaude){
+      try{ const c=await claudeRead(state.sample,cur); const merged=mergeClaude(cur,c); merged.overrides=cur.overrides;
+        const i=state.journal.indexOf(cur); if(i>=0) state.journal[i]=merged; STATUS.set(merged,st);
+        const was=live(); cur=merged; if(was) await showDream(merged); renderJournal(); saveJournal() }
+      catch(e){ if(e&&e.code==="not_granted"){ $("claudeToggleWrap").hidden=true; state.sample=null } note=" (Claude couldn't read it, so it was read on this device)" }
+      rd.label="Reading what you wrote";
+    } else await wait(900);
+    set("read","done",stepDetail("read",cur)+note);
+    // 2 people: ask only what the app can't know
+    set("people","run",""); await wait(500);
+    st.asks=facesToAsk(cur,st);
+    if(st.asks.length){ st.state="need"; capTo(CAP_LITERAL,"Waiting for your answers"); set("people","need",st.asks.length===1?"One question below":"A few questions below");
+      await new Promise(r=>st.wake=r); st.state="run"; st.asks=[] }
+    set("people","done",stepDetail("people",cur));
+    // 3-5 the three render stages, shown on the preview as they happen
+    set("literal","run",stepDetail("literal",cur)); capTo(CAP_LITERAL,"Stage 1 · What you described"); await wait(1800); set("literal","done");
+    const L=effLook(cur);
+    set("weird","run",stepDetail("weird",cur)); capTo(Object.assign({},CAP_LITERAL,{weird:L.weird??.45}),"Stage 2 · Made strange"); await wait(1800); set("weird","done");
+    set("fog","run",stepDetail("fog",cur));
+    for(let i=1;i<=6;i++){ const f=i/6; capTo(i<6?Object.assign({},CAP_LITERAL,{weird:L.weird??.45,fog:L.fog*f,echo:L.echo*f,grain:.06+(L.grain-.06)*f,vignette:.25+(L.vignette-.25)*f,style:L.style,saturation:L.saturation}):null,"Stage 3 · As remembered"); await wait(300) }
+    set("fog","done"); capTo(null,"Preview on this device"); captureThumb(cur);
+  }
+  // 6 the full video: a finished render, a render job, or not connected
+  const v=stepOf(st,"video"); let res=cur._video||null, err=null;
+  if(!res){ set("video","run","Looking for a finished video…");
+    try{ res=await PipelineRenderer.render(cur,{onProgress:j=>{ v.eta=j.eta_s??null; v.detail=j.status==="queued"?"Waiting for the render computer":"Rendering on the render computer"+(j.progress!=null?`, ${Math.round(j.progress*100)}%`:""); drawStatus() }}) }
+    catch(e){ err=e&&e.message } }
+  st.state="done";
+  if(res){ cur._video=res; v.s="done"; v.detail="Switch between the video and the live preview under the player."; st.headDone="Your video is ready"; if(live()) showView("video"); saveJournal() }
+  else if(err==="not_configured"){ v.s="off"; v.label="Full video · not connected yet";
+    v.detail=`A full render takes about ${st.mins} minutes for this dream on the render computer, and this app isn't linked to one yet. What you see above is the preview, drawn on this device.`; st.headDone="Preview ready" }
+  else { v.s="off"; v.label="Full video · couldn't reach the render computer"; v.detail="The preview drawn on this device is shown instead. Open this dream again later to try again."; st.headDone="Preview ready" }
+  drawStatus();
+}
+
 $("goBtn").addEventListener("click",async()=>{
   const text=$("dreamText").value.trim(); if(!text) return;
   if(state.dictation&&state.listening){ try{await state.dictation.stop()}catch(_){} }
   const spec=buildSpec(text,state.inputMode,hashStr(text+Date.now()));
+  STATUS.set(spec,newStatus());
   state.journal.unshift(spec); renderJournal();
-  await go({screen:"dream",id:spec.id}); captureThumb(spec);
-  if(state.sample && $("claudeToggle").checked){
-    $("readingBar").hidden=false; $("readingText").textContent="Claude is reading your dream closely…";
-    try{ const c=await claudeRead(state.sample,spec); const merged=mergeClaude(spec,c); const idx=state.journal.indexOf(spec); if(idx>=0) state.journal[idx]=merged; if(state.current===spec){ merged.overrides=spec.overrides; await showDream(merged); captureThumb(merged)} renderJournal() }
-    catch(e){ if(e&&e.code==="not_granted"){ $("claudeToggleWrap").hidden=true; state.sample=null } $("readingText").textContent="Read on this device instead."; setTimeout(()=>$("readingBar").hidden=true,1800); return }
-    $("readingBar").hidden=true;
-  }
+  await go({screen:"dream",id:spec.id});
+  runStatus(spec,{fresh:true});
 });
 
 /* --- voice (dictation capability) --- */
@@ -1496,7 +1661,7 @@ function renderPeople(){
     c.append(row,tag); g.appendChild(c);
   }
 }
-function afterPeople(msg){ renderPeople(); const s=state.current; if(s){ relinkPeople(s); state.renderer?.update?.(s); renderWho(s); showSpec(); $("transcript").innerHTML=highlight(s.input.transcript,s.cues) } if(msg) toast(msg) }
+function afterPeople(msg){ renderPeople(); const s=state.current; if(s){ relinkPeople(s); state.renderer?.update?.(s); renderWho(s); recheckStatus(); $("transcript").innerHTML=highlight(s.input.transcript,s.cues) } if(msg) toast(msg) }
 $("addPerson").addEventListener("click",()=>{ state.roster.push({id:"p_"+(++state.pid),name:"",aliases:"",relation:"other",minor:false,photo:null,consent:false}); renderPeople(); const ins=$("peopleGrid").querySelectorAll(".pcard input[type=text]"); ins[ins.length-2]?.focus() });
 $("forgetPhotos").addEventListener("click",async()=>{
   if(!await askConfirm({title:"Forget all photos?",body:"Every face you added leaves this page. People stay listed by name.",ok:"Forget photos"})) return;

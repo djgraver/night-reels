@@ -2,6 +2,15 @@
 
 Night Reels versions are plain numbers: v1, v2, v3… Each version is pushed to `main`.
 
+## v6 — 2026-12-01
+
+- **You can see what it's doing.** After "Visualise this dream" a status card sits above the player with every step, a progress bar and the time left: reading what you wrote, checking who was there, then the three render stages (what you described, made strange, as remembered). The preview plays each stage as it happens, so you watch the plain scene bend and then fog over.
+- **It asks when it needs you.** If someone's age isn't clear ("my son"), it asks whether they were under 18 so the dream stays PG; anyone you leave unanswered is treated as under 18. For people you know and for yourself (when you see yourself), it offers to add a photo or use a stand-in face, and asks for their OK before a photo is used. Photos are still never saved.
+- **Honest about the full video.** The last step says whether a finished video is ready, a render is running (with its time left), or the render computer isn't connected yet, in which case what you see is the preview drawn on your device, and roughly how long a full render would take.
+- **No more code on screen.** The "Dream spec sent to the render pipeline" panel and Copy spec button are gone.
+- The Strangeness dial now visibly bends the preview.
+- Service worker cache is now `night-reels-v6`.
+
 ## v5 — 2026-11-30
 
 - **Offline first.** The service worker precaches the whole app on install (page, fonts, icons, manifest, the example reels, posters and stage strips) in one versioned cache, `night-reels-v5`. Opening the app is always answered from that cache, never the network, and everything else is cache first. Example reels play offline, including the byte-range requests video players make.
