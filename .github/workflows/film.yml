@@ -39,13 +39,17 @@ jobs:
         run: gh api -X POST "repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments" -f body="Got it. The film computer is starting up (about 10 minutes before the first picture)."
       - name: Python packages (llama.cpp is built once, then cached)
         run: CMAKE_ARGS="-DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON" pip install -r film/requirements.txt
+      - name: Video tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Restore the models
-        uses: actions/cache@v4
+        id: models
+        uses: actions/cache/restore@v4
         with:
           path: ${{ github.workspace }}/../models
           key: models-zimage-q4-v1
       - name: Restore the picture renderer
-        uses: actions/cache@v4
+        id: sdcli
+        uses: actions/cache/restore@v4
         with:
           path: ${{ github.workspace }}/../build/sd/build/bin
           key: sdcpp-0.4.7-${{ runner.os }}-avx2-v1
@@ -53,6 +57,18 @@ jobs:
         run: |
           bash film/fetch_models.sh
           echo "NR_SD_CLI=$(bash film/build_sd.sh | tail -1)" >> "$GITHUB_ENV"
+      - name: Keep the models for next time
+        if: steps.models.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/../models
+          key: models-zimage-q4-v1
+      - name: Keep the renderer for next time
+        if: steps.sdcli.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/../build/sd/build/bin
+          key: sdcpp-0.4.7-${{ runner.os }}-avx2-v1
       - name: Make the film
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}

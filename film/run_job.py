@@ -73,7 +73,7 @@ def push(rid, msg):
     def git(*a):
         return subprocess.run(["git", *a], cwd=ROOT, check=False, capture_output=True, text=True)
     git("config", "user.name", "Night Reels film computer"); git("config", "user.email", "night-reels@users.noreply.github.com")
-    git("add", "renders/films.json", f"renders/{rid}", f"film/dreams/{rid}.json")
+    git("add", *[p for p in ("renders/films.json", f"renders/{rid}", f"film/dreams/{rid}.json") if os.path.exists(os.path.join(ROOT, p))])
     git("commit", "-m", msg)
     for _ in range(4):
         git("pull", "--rebase", "-X", "theirs", "origin", "main")
