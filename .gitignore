@@ -30,3 +30,4 @@ research/**/model-small.onnx
 
 # Example clips the app shows on GitHub Pages
 !renders/**/*.mp4
+film/out/
