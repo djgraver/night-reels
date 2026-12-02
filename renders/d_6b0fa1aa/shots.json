@@ -1,0 +1,29 @@
+{
+ "id": "d_6b0fa1aa",
+ "title": "The Pancake Kitchen",
+ "shots": [
+  {
+   "words": "I was in the kitchen with my mum making pancakes.",
+   "keys": [
+    "{dreamer} and {mum} standing at the kitchen counter, flipping pancakes in a large white bowl, sunlight streaming through the window, medium shot from the counter."
+   ],
+   "mood": "joy",
+   "move": "push"
+  },
+  {
+   "words": "Then the kitchen started filling with water and fish were swimming around the table.",
+   "keys": [
+    "The kitchen floor begins to rise up around {dreamer} and {mum}, water seeping into the cabinets and pooling around their feet, fish darting through the kitchen sink and around the table.",
+    "{dreamer} and {mum} standing in a flooded kitchen with fish swimming around the table, water up to their knees, wide shot from the doorway."
+   ],
+   "mood": "uncanny",
+   "move": "pull"
+  }
+ ],
+ "writer": "qwen3-4b",
+ "rating": {
+  "target": "M",
+  "outcome": "render",
+  "message": null
+ }
+}

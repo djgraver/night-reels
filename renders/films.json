@@ -1,1 +1,12 @@
-{"films": {}}
+{
+ "films": {
+  "d_6b0fa1aa": {
+   "state": "ready",
+   "title": "The Pancake Kitchen",
+   "shots": 2,
+   "writer": "qwen3-4b",
+   "minutes": 24,
+   "made": "2026-12-02T05:06:27Z"
+  }
+ }
+}
