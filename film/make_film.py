@@ -87,6 +87,20 @@ def camera(img, near, u, move, seed):
     return cv2.remap(img, sx.astype(np.float32), sy.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
 
+def censor(img):
+    """The comic censor bar from the content rules: a tilted black CENSORED bar across the middle of the frame."""
+    h, w = img.shape[:2]
+    out = (np.clip(img, 0, 1) * 255).astype(np.uint8).copy()
+    bar = np.array([[-0.22, -0.075], [0.22, -0.075], [0.22, 0.075], [-0.22, 0.075]]) * [w, h]
+    a = math.radians(-4); rot = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
+    pts = (bar @ rot.T + [w / 2, h * 0.52]).astype(np.int32)
+    cv2.fillPoly(out, [pts], (0, 0, 0))
+    txt, fs = "C E N S O R E D", h / 420
+    (tw, th), _ = cv2.getTextSize(txt, cv2.FONT_HERSHEY_DUPLEX, fs, 2)
+    cv2.putText(out, txt, (int(w / 2 - tw / 2), int(h * 0.52 + th / 2)), cv2.FONT_HERSHEY_DUPLEX, fs, (255, 255, 255), 2, cv2.LINE_AA)
+    return out.astype(np.float32) / 255
+
+
 def writer(path, w, h, fps=FPS):
     return subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
                              "-r", str(fps), "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
@@ -102,6 +116,7 @@ def main():
     ap.add_argument("dream"); ap.add_argument("--only-keys", action="store_true")
     ap.add_argument("--steps", type=int, default=6); ap.add_argument("--size", default="640x352")
     ap.add_argument("--out", default=os.path.join(HERE, "out")); ap.add_argument("--shots", default="")
+    ap.add_argument("--publish", default="", help="folder to copy the finished film into, e.g. renders/<id>")
     a = ap.parse_args()
     dream = json.load(open(a.dream))
     W, H = map(int, a.size.split("x"))
@@ -110,9 +125,12 @@ def main():
     base_seed = sum(map(ord, dream["id"])) * 7
 
     # 2. pictures
+    total = sum(len(dream["shots"][i]["keys"]) for i in pick); done = 0
     for i in pick:
         for j, key in enumerate(dream["shots"][i]["keys"]):
             render_key(prompt_of(dream, key), f"{out}/s{i:02d}_k{j}.png", base_seed + i, W, H, a.steps, f"{out}/sd.log")
+            done += 1
+            print(f"PROGRESS pictures {done}/{total}", flush=True)
     if a.only_keys:
         return
 
@@ -142,16 +160,30 @@ def main():
                 a_ = camera(keys[seg], nears[seg], u, sh.get("move", "push"), base_seed + i)
                 b_ = camera(keys[seg + 1], nears[seg + 1], u, sh.get("move", "push"), base_seed + i)
                 fr = a_ * (1 - mix) + b_ * mix; nr = nears[seg] * (1 - mix) + nears[seg + 1] * mix
+            if sh.get("bar"):
+                fr = censor(fr)
             put(lit, fr)
             if f % hold == 0 or held is None:
                 dm = 1.2 + 38.0 * (1 - nr) ** 2          # inverse depth -> metres for the fog
                 edge = min(f / (0.5 * FPS), (N - 1 - f) / (0.5 * FPS), 1.0)
                 held = stylize(fr, dm.astype(np.float32), look, t=(n * 10 + f / FPS), seed=base_seed + i,
                                frame_index=f, fade=0.55 * (1 - edge))
+                if sh.get("bar"):
+                    held = censor(held)
+            if n == 0 and f == N // 2:
+                cv2.imwrite(f"{out}/poster.jpg", cv2.cvtColor((np.clip(held, 0, 1) * 255).astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 85])
             put(drm, held)
     for p in (lit, drm):
         p.stdin.close(); p.wait()
     print("wrote", f"{out}/literal.mp4", f"{out}/dream.mp4")
+    if a.publish:
+        import shutil
+        os.makedirs(a.publish, exist_ok=True)
+        for f in ("dream.mp4", "literal.mp4", "poster.jpg"):
+            shutil.copy(f"{out}/{f}", f"{a.publish}/{f}")
+        keep = {k: dream[k] for k in ("id", "title", "shots", "writer", "rating") if k in dream}
+        json.dump(keep, open(f"{a.publish}/shots.json", "w"), indent=1)
+        print("published to", a.publish)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,68 @@
+# Night Reels v10: the free film computer.
+# The app opens an issue titled "Film: …" with the dream in it. This job (free on public repos) writes the shots,
+# renders the film with open models on the runner's CPU, publishes it to renders/<id>/ and closes the issue.
+# Only issues opened by the repo owner start a film. It can also be started by hand from the Actions tab.
+name: Film a dream
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      text: {description: "The dream", required: true}
+      me: {description: "What you look like (optional)", required: false, default: ""}
+      shots: {description: "Most shots", required: false, default: "8"}
+permissions:
+  contents: write
+  issues: write
+  pages: write
+concurrency:
+  group: film
+  cancel-in-progress: false
+jobs:
+  film:
+    if: github.event_name == 'workflow_dispatch' || (github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Film:'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      NR_MODELS: ${{ github.workspace }}/../models
+      NR_BUILD: ${{ github.workspace }}/../build
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: film/requirements.txt
+      - name: Say it has started
+        if: github.event_name == 'issues'
+        run: gh api -X POST "repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments" -f body="Got it. The film computer is starting up (about 10 minutes before the first picture)."
+      - name: Python packages (llama.cpp is built once, then cached)
+        run: CMAKE_ARGS="-DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON" pip install -r film/requirements.txt
+      - name: Restore the models
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/../models
+          key: models-zimage-q4-v1
+      - name: Restore the picture renderer
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/../build/sd/build/bin
+          key: sdcpp-0.4.7-${{ runner.os }}-avx2-v1
+      - name: Download models and build renderer if needed
+        run: |
+          bash film/fetch_models.sh
+          echo "NR_SD_CLI=$(bash film/build_sd.sh | tail -1)" >> "$GITHUB_ENV"
+      - name: Make the film
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          IN_TEXT: ${{ inputs.text }}
+          IN_ME: ${{ inputs.me }}
+          IN_SHOTS: ${{ inputs.shots }}
+        run: |
+          if [ "${{ github.event_name }}" = "issues" ]; then
+            printf '%s' "$ISSUE_BODY" > "$RUNNER_TEMP/request.txt"
+            python film/run_job.py --issue "${{ github.event.issue.number }}" --body-file "$RUNNER_TEMP/request.txt" --push
+          else
+            python film/run_job.py --text "$IN_TEXT" --me "$IN_ME" --shots "${IN_SHOTS:-8}" --push
+          fi

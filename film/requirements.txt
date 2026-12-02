@@ -1,0 +1,4 @@
+numpy
+opencv-python-headless
+onnxruntime
+llama-cpp-python==0.3.38

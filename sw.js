@@ -1,15 +1,14 @@
-/* Night Reels service worker (v9). Offline first.
+/* Night Reels service worker (v10). Offline first.
    - install: precache the whole app (shell, fonts, icons, example reels) in one versioned cache.
    - navigations: answered from the cached index.html at once, never from the network.
    - everything else: cache first, then network (and kept for next time).
    - updates: the new worker waits until the page says "SKIP_WAITING" (the "Tap to update" bar).
    Every path is relative to this file, so it works from a subfolder such as GitHub Pages /night-reels/. */
-const CACHE = "night-reels-v9";
+const CACHE = "night-reels-v10";
 const PRECACHE = [
   "./",
   "./index.html",
   "./rating.js",
-  "./studio.js",
   "./manifest.webmanifest",
   "./icons/apple-touch-icon.png",
   "./icons/favicon-32.png",
@@ -64,7 +63,22 @@ self.addEventListener("fetch", e => {
     e.respondWith(caches.match(SHELL).then(hit => hit || fetch(req)));
     return;
   }
-  if (url.origin !== self.location.origin) return;   // calls to Google go straight to the network
+  if (url.origin !== self.location.origin) return;
+  // films and their list change while you wait: network first, the cached copy only when offline
+  if (url.pathname.includes("/renders/")) {
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const res = await fetch(req, { cache: "no-store" });
+        if (res.ok && res.status === 200 && !req.headers.has("range") && !url.pathname.endsWith(".json")) cache.put(req, res.clone());
+        return res;
+      } catch (_) {
+        const hit = await cache.match(req, { ignoreSearch: true });
+        return hit ? (req.headers.has("range") ? ranged(req, hit) : hit) : Response.error();
+      }
+    })());
+    return;
+  }   // calls to Google go straight to the network
 
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);

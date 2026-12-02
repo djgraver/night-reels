@@ -126,14 +126,13 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
   <!-- write -->
   <section id="vWrite" class="panel" hidden>
     <h1>Tell me your dream</h1>
-    <p class="dim">Write it the way you remember it, in as much detail as you like. It's filmed shot by shot with a real video model.</p>
+    <p class="dim">Write it the way you remember it, in as much detail as you like. Every moment becomes a shot, as close to your words as possible, and then the dream fog goes on top. It's free.</p>
     <textarea id="dreamText" placeholder="I was back at my old school, but the hallways were full of water…" aria-label="Your dream"></textarea>
     <div class="row">
       <button id="micBtn" class="mic" type="button" hidden>🎙 Speak</button>
-      <span id="estimate" class="dim small-t" style="margin-right:auto"></span>
-      <button id="makeBtn" class="primary" type="button">Make the video</button>
+      <span class="dim small-t" style="margin-right:auto" id="estimate"></span>
+      <button id="makeBtn" class="primary" type="button">Save and film it</button>
     </div>
-    <p id="keyNote" class="note" hidden>To film dreams, add your Google Gemini API key in <a href="#/settings">Settings</a>. It stays on this device.</p>
   </section>
 
   <!-- one dream -->
@@ -144,32 +143,28 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
         <h1 id="dTitle"></h1>
       </div>
       <div class="stage" id="stage">
-        <video id="vid" playsinline preload="auto"></video>
+        <video id="vid" playsinline controls preload="metadata" hidden></video>
         <div class="card" id="card"></div>
-        <div class="censor" id="censor" hidden>CENSORED</div>
-        <div class="cap" id="cap"></div>
-        <button class="playbtn" id="playBtn" type="button" aria-label="Play" hidden>▶</button>
       </div>
-      <div class="pills" id="pills"></div>
-      <div class="row">
-        <button id="saveBtn" type="button" disabled>Save movie</button>
-        <button id="clipsBtn" type="button" class="ghost" disabled>Share clips</button>
-        <span id="saveNote" class="dim small-t"></span>
+      <div class="row" id="playerBtns" hidden>
+        <div class="pills" role="group" aria-label="Version">
+          <button type="button" id="vDreamBtn" class="on">Dream</button>
+          <button type="button" id="vLitBtn">As described</button>
+        </div>
+        <button id="saveBtn" type="button" class="small" style="margin-left:auto">Save video</button>
       </div>
     </div>
     <div class="panel" id="statusPanel">
-      <div class="row"><h2 style="margin-right:auto">Making your film</h2><span class="t mono" id="eta"></span></div>
-      <div class="bar"><i id="barFill"></i></div>
+      <div class="row"><h2 id="stTitle" style="margin-right:auto"></h2><span class="t mono" id="eta"></span></div>
       <ol class="steps" id="steps"></ol>
       <p id="msg" class="note" hidden></p>
-      <div class="row end" id="statusBtns"></div>
+      <div class="row" id="statusBtns"></div>
     </div>
     <div class="panel">
       <p class="mono">Your dream</p>
       <p class="words" id="dWords"></p>
-      <details id="shotDetails"><summary>What each shot asked for</summary><div id="shotList"></div></details>
+      <details id="shotDetails" hidden><summary>The shots</summary><div id="shotList"></div></details>
       <div class="row">
-        <button type="button" class="ghost small" id="remakeBtn">Film it again</button>
         <button type="button" class="ghost small" id="editBtn">Edit the words</button>
         <button type="button" class="ghost small" id="delBtn" style="margin-left:auto">Delete</button>
       </div>
@@ -179,53 +174,53 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
   <!-- journal -->
   <section id="vJournal" class="panel" hidden>
     <h1>Journal</h1>
-    <p class="dim small-t">Saved only on this device, with the films.</p>
+    <p class="dim small-t">Your journal is saved only on this device.</p>
     <div class="jlist" id="jlist"></div>
   </section>
 
   <!-- settings -->
   <section id="vSettings" class="panel" hidden>
     <h1>Settings</h1>
-    <label class="f">Google Gemini API key
-      <input type="password" id="sKey" autocomplete="off" spellcheck="false" placeholder="AIza…">
-      <span class="dim small-t">Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and turn on billing (Veo is paid). The key is kept on this device only and sent only to Google.</span>
-    </label>
-    <div class="row"><button type="button" id="checkBtn" class="small">Check key</button><span id="checkOut" class="dim small-t"></span></div>
-    <div class="grid2">
-      <label class="f">Video model <select id="sTier"></select></label>
-      <label class="f">Quality <select id="sRes"><option value="720p">720p</option><option value="1080p">1080p</option></select></label>
-      <label class="f">Shape <select id="sAspect"><option value="16:9">Wide (16:9)</option><option value="9:16">Tall, for phones (9:16)</option></select></label>
-      <label class="f">Most shots per dream <select id="sShots"></select></label>
-      <label class="f">Seconds per shot <select id="sSecs"><option>4</option><option>6</option><option>8</option></select></label>
-      <label class="f">Captions <select id="sCaps"><option value="1">Show your words</option><option value="0">No captions</option></select></label>
-    </div>
-    <label class="f">What you look like <span class="dim">Optional. Keeps you the same in every shot, e.g. "a man in his 40s, short brown hair, beard".</span>
+    <label class="f">What you look like <span class="dim">So you look the same in every shot, e.g. "a man in his 40s, short brown hair, beard, blue jacket". If it's empty, the film computer picks a look.</span>
       <input type="text" id="sMe">
     </label>
-    <p id="costLine" class="dim small-t"></p>
+    <label class="f">Most shots per dream <span class="dim">Each picture takes about 8 minutes on the free film computer.</span>
+      <select id="sShots"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option></select>
+    </label>
+    <div class="note small-t">
+      <b>How filming works.</b> Films are made for free by a film computer in your GitHub repository (<a id="repoLink" target="_blank" rel="noopener"></a>), using open models. When you film a dream, the app opens a GitHub page with the dream filled in, and you tap <b>Create</b>. You need to be signed in to GitHub as the repository owner. The film appears here by itself when it's ready.
+      <br><br><b>Privacy:</b> the repository is public, so the words of a dream you film, and its film, can be seen by anyone there. Dreams you don't film stay only on this device.
+    </div>
   </section>
 </div>
 <button class="update-bar" id="updateBar" type="button" hidden>A new version is ready. <b>Tap to update</b></button>
 
 <script src="rating.js"></script>
-<script src="studio.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const money=x=>"$"+(x<10?x.toFixed(2):x.toFixed(0));
+/* the repository that films dreams: worked out from the GitHub Pages address, so a fork films in its own repo */
+const REPO=(()=>{ const m=/^([\w-]+)\.github\.io$/.exec(location.hostname); const seg=location.pathname.split("/").filter(Boolean)[0];
+  return m&&seg?`${m[1]}/${seg}`:"djgraver/night-reels" })();
+$("repoLink").href="https://github.com/"+REPO; $("repoLink").textContent=REPO;
 
-/* ------------------------------------------------------------ journal (this device only) */
-const JKEY="nightreels.journal.v9";
+/* ------------------------------------------------------------ settings and journal (this device only) */
+function settings(){ const d={me:"",shots:8}; try{ return Object.assign(d,JSON.parse(localStorage.getItem("nightreels.settings.v10")||"{}")) }catch(_){ return d } }
+function saveSettings(s){ try{ localStorage.setItem("nightreels.settings.v10",JSON.stringify(s)) }catch(_){} }
+const JKEY="nightreels.journal.v10";
 function loadJournal(){
   try{ const a=JSON.parse(localStorage.getItem(JKEY)||"null"); if(Array.isArray(a)) return a }catch(_){}
-  // first run of v9: bring over the words of dreams saved by earlier versions (left untouched under their own key)
-  try{ const old=JSON.parse(localStorage.getItem("nightreels.journal.v1")||"[]");
-    return (Array.isArray(old)?old:[]).filter(e=>e&&e.id&&e.input&&e.input.transcript).map(e=>({id:e.id,created:e.created_at||new Date().toISOString(),text:e.input.transcript,title:e.title||"",shots:[],state:"words"})) }catch(_){ return [] }
+  // first run of v10: bring over the words of dreams from earlier versions (their own keys are left untouched)
+  const out=[], seen=new Set();
+  try{ for(const e of JSON.parse(localStorage.getItem("nightreels.journal.v9")||"[]")) if(e&&e.id&&e.text&&!seen.has(e.id)){ seen.add(e.id); out.push({id:e.id,created:e.created,text:e.text,title:e.title||"",state:"words"}) } }catch(_){}
+  try{ for(const e of JSON.parse(localStorage.getItem("nightreels.journal.v1")||"[]")) if(e&&e.id&&e.input&&e.input.transcript&&!seen.has(e.id)){ seen.add(e.id); out.push({id:e.id,created:e.created_at||new Date().toISOString(),text:e.input.transcript,title:e.title||"",state:"words"}) } }catch(_){}
+  return out;
 }
 let journal=loadJournal();
 function saveJournal(){ try{ localStorage.setItem(JKEY,JSON.stringify(journal)) }catch(_){} }
 const byId=id=>journal.find(d=>d.id===id);
+const firstWords=t=>String(t).split(/\s+/).slice(0,6).join(" ").replace(/[.,;:!?]+$/,"")+"…";
 
 /* ------------------------------------------------------------ routing with a working back button */
 const views=["vWrite","vDream","vJournal","vSettings"];
@@ -234,11 +229,11 @@ function route(){
   const h=location.hash.replace(/^#/,"")||"/";
   views.forEach(v=>$(v).hidden=true);
   $("backBtn").hidden=(h==="/"||h==="");
-  stopPlayer();
+  try{ $("vid").pause() }catch(_){}
   let m;
   if((m=/^\/dream\/(.+)$/.exec(h))&&byId(decodeURIComponent(m[1]))){ showDream(byId(decodeURIComponent(m[1]))); $("vDream").hidden=false }
-  else if(h==="/journal"){ renderJournal(); $("vJournal").hidden=false }
-  else if(h==="/settings"){ renderSettings(); $("vSettings").hidden=false }
+  else if(h==="/journal"){ current=null; renderJournal(); $("vJournal").hidden=false }
+  else if(h==="/settings"){ current=null; renderSettings(); $("vSettings").hidden=false }
   else { current=null; renderWrite(); $("vWrite").hidden=false }
   window.scrollTo(0,0);
 }
@@ -246,288 +241,125 @@ addEventListener("hashchange",route);
 $("backBtn").onclick=()=>{ if(history.length>1) history.back(); else location.hash="#/" };
 
 /* ------------------------------------------------------------ write */
-function renderWrite(){
-  const s=Studio.settings(); const t=VEO_TIERS[s.tier];
-  $("keyNote").hidden=!!s.key;
-  $("estimate").textContent=`Up to ${s.shots} shots of ${s.secs} s with ${t.label}, about ${money(Studio.estimate(s))}`;
-}
+function renderWrite(){ const s=settings(); $("estimate").textContent=`Up to ${s.shots} shots · free · usually 1 to 2 hours` }
 $("makeBtn").onclick=()=>{
-  const text=$("dreamText").value.trim();
-  if(!text){ $("dreamText").focus(); return }
-  if(!Studio.settings().key){ $("keyNote").hidden=false; location.hash="#/settings"; return }
-  const d={id:"d_"+Date.now().toString(36),created:new Date().toISOString(),text,title:"",shots:[],state:"new"};
+  const text=$("dreamText").value.trim(); if(!text){ $("dreamText").focus(); return }
+  const d={id:"d_"+Date.now().toString(36),created:new Date().toISOString(),text,title:"",state:"new"};
   journal.unshift(d); saveJournal(); $("dreamText").value="";
   location.hash="#/dream/"+d.id;
-  make(d);
 };
-
-/* voice: the browser's own speech recognition where it exists (Safari on iPhone, Chrome) */
-(function(){
+(function(){ /* voice: the browser's own speech recognition (Safari on iPhone, Chrome) */
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return;
   const b=$("micBtn"); b.hidden=false; let rec=null;
-  b.onclick=()=>{
-    if(rec){ rec.stop(); return }
+  b.onclick=()=>{ if(rec){ rec.stop(); return }
     rec=new SR(); rec.lang=navigator.language||"en-AU"; rec.continuous=true; rec.interimResults=true;
     const start=$("dreamText").value.replace(/\s*$/,""), done=[];
     rec.onresult=e=>{ let interim=""; for(let i=e.resultIndex;i<e.results.length;i++){ const r=e.results[i]; if(r.isFinal) done.push(r[0].transcript.trim()); else interim+=r[0].transcript }
       $("dreamText").value=[start,done.join(" "),interim].filter(Boolean).join(" ") };
-    rec.onend=()=>{ rec=null; b.classList.remove("on"); b.textContent="🎙 Speak" };
-    rec.onerror=()=>{};
-    rec.start(); b.classList.add("on"); b.textContent="■ Stop";
-  };
+    rec.onend=()=>{ rec=null; b.classList.remove("on"); b.textContent="🎙 Speak" }; rec.onerror=()=>{};
+    rec.start(); b.classList.add("on"); b.textContent="■ Stop" };
 })();
 
-/* ------------------------------------------------------------ making the film */
-const running=new Set();
-function stepsOf(d){
-  const st=d.steps||{};
-  const L=[
-    ["rules","Checking the content rules","On this device, before anything is sent"],
-    ["write","Writing the shots",d.writer==="local"?"From your sentences":"Gemini turns your dream into a shot list"],
-  ];
-  return {st,L};
+/* ------------------------------------------------------------ films published by the film computer */
+let films={}, filmsAt=0;
+async function loadFilms(force){
+  if(!force&&Date.now()-filmsAt<20000) return films;
+  try{ const r=await fetch("renders/films.json?t="+Date.now(),{cache:"no-store"}); if(r.ok){ films=(await r.json()).films||{}; filmsAt=Date.now() } }catch(_){}
+  return films;
 }
-async function make(d,again){
-  if(running.has(d.id)) return; running.add(d.id);
-  const s=Studio.settings(); d.settings={tier:s.tier,res:s.res,aspect:s.aspect,secs:s.secs};
-  d.steps={}; d.msg=null; d.state="making"; d.started=Date.now();
-  if(again){ await Studio.dropClips(d.id+"/"); d.shots=[] }
-  const upd=()=>{ saveJournal(); if(current&&current.id===d.id) paintStatus(d) };
-  try{
-    // 1. rules
-    d.steps.rules="run"; upd();
-    const rating=rateText(d.text,d.title);
-    d.rating={target:rating.target,mitigated:rating.per.some(l=>l.length)};
-    if(rating.abort){ d.steps.rules="stop"; d.state="words"; d.msg={text:MV_MSG.abort}; upd(); return }
-    d.steps.rules="done"; if(rating.msg) d.msg={text:rating.msg}; upd();
-    // 2. shots
-    d.steps.write="run"; upd();
-    let models=null;
-    try{ models=await Studio.models(s.key) }catch(e){ throw keyError(e) }
-    const plan=await Studio.writeShots(d.text,s,rating,models,t=>{ d.msg={text:t}; upd() });
-    const chk=Studio.checkShots(plan,rating);
-    if(chk.abort){ d.steps.write="stop"; d.state="words"; d.msg={text:MV_MSG.abort}; d.shots=[]; upd(); return }
-    const look=Studio.dreamLook(rating,d.text);
-    d.title=d.title||plan.title||firstWords(d.text); d.writer=plan.by; d.look=look;
-    d.shots=plan.shots.map(x=>({words:x.words,prompt:x.prompt+" "+look,bar:!!x.bar,state:"wait",tries:0}));
-    d.steps.write="done"; upd();
-    // 3. film
-    d.model=models[s.tier]||models.fast||models.full||models.lite||VEO_TIERS[s.tier].guess;
-    await filmAll(d,s,models,upd);
-  }catch(e){
-    d.state="failed"; d.msg={text:e.message,bad:true};
-    for(const k in d.steps) if(d.steps[k]==="run") d.steps[k]="stop";
-    upd();
-  }finally{ running.delete(d.id) }
-}
-function keyError(e){
-  if(e.status===400||e.status===401||e.status===403) return new Error("Google didn't accept the API key ("+e.message+"). Check it in Settings.");
-  if(e instanceof TypeError) return new Error("Couldn't reach Google. Check you're online, then tap Try again.");
-  return e;
-}
-function firstWords(t){ const w=String(t).split(/\s+/).slice(0,6).join(" "); return w.replace(/[.,;:!?]+$/,"")+"…" }
-
-async function filmAll(d,s,models,upd){
-  d.state="filming"; upd();
-  const queue=d.shots.map((_,i)=>i).filter(i=>d.shots[i].state!=="done"&&d.shots[i].state!=="refused");
-  const worker=async()=>{ while(queue.length){ const i=queue.shift(); await filmOne(d,i,s,models,upd) } };
-  await Promise.all([worker(),worker()]);       // two at a time keeps inside Google's rate limits
-  const ok=d.shots.filter(x=>x.state==="done").length;
-  d.state=ok?"ready":"failed";
-  if(!ok) d.msg={text:"None of the shots could be filmed. "+(d.shots.find(x=>x.note)?.note||""),bad:true};
-  else if(ok<d.shots.length) d.msg={text:`${d.shots.length-ok} shot${d.shots.length-ok>1?"s":""} couldn't be filmed, so ${d.shots.length-ok>1?"they play":"it plays"} as words.`};
-  upd();
-}
-async function filmOne(d,i,s,models,upd){
-  const sh=d.shots[i], sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  while(sh.tries<3){
-    try{
-      if(!sh.op){ sh.state="filming"; sh.t0=Date.now(); upd();
-        const op=await Studio.startClip(sh.prompt,s,d.model); sh.op=op.name; upd() }
-      let op; do{ await sleep(window.__pollMs||8000); op=await Studio.poll(sh.op,s.key) }while(!op.done);
-      sh.op=null;
-      if(op.error) throw Object.assign(new Error(op.error.message||"Google couldn't film this shot"),{safety:/safety|polic|guideline|filter|blocked|sensitive/i.test(op.error.message||"")});
-      const smp=Studio.sampleOf(op);
-      if(!smp.uri) throw Object.assign(new Error(smp.reasons.join(" ")||"Google's safety filter held this shot back"),{safety:true});
-      const blob=await Studio.download(smp.uri,s.key);
-      if(blob){ await Studio.putClip(d.id+"/"+i,blob); sh.local=true; sh.url=null } else { sh.local=false; sh.url=smp.uri+(smp.uri.includes("?")?"&":"?")+"key="+encodeURIComponent(s.key) }
-      sh.state="done"; sh.secs=Math.round((Date.now()-sh.t0)/1000); upd(); return;
-    }catch(e){
-      sh.op=null; sh.tries++;
-      if(e.status===429){ sh.note="Google is busy, waiting a moment"; upd(); await sleep(25000); continue }
-      if(e.status===400||e.status===401||e.status===403){ if(!e.safety&&!/safety|polic|guideline|filter|blocked|sensitive/i.test(e.message)){ sh.state="failed"; sh.note=e.message; upd(); return } e.safety=true }
-      if(e.safety||/safety|polic|guideline|filter|blocked|sensitive/i.test(e.message)){
-        if(sh.softened){ sh.state="refused"; sh.note="Google's safety filter refused this shot, even toned down."; upd(); return }
-        sh.note="Google's filter refused it, so it's being toned down and tried again"; sh.softened=true; upd();
-        sh.prompt=await Studio.soften(sh.prompt,s,models);
-        if(d.look&&!sh.prompt.includes("Dreamlike film look")) sh.prompt+=" "+d.look; continue;
-      }
-      if(sh.tries>=3){ sh.state="failed"; sh.note=e.message; upd(); return }
-      sh.note=e.message+" (trying again)"; upd(); await sleep(5000);
-    }
-  }
-  if(sh.state!=="done"){ sh.state="failed"; upd() }
+async function refresh(d){
+  const f=(await loadFilms(true))[d.id];
+  if(!f) return;
+  if(f.state==="ready"&&d.state!=="ready"){ d.state="ready"; d.title=d.title||f.title; d.film=f; saveJournal() }
+  else if(f.state==="words"&&d.state!=="kept"){ d.state="kept"; d.msg=f.message; saveJournal() }
+  else if(f.state==="failed"&&d.state!=="failed"){ d.state="failed"; saveJournal() }
+  if(current===d) showDream(d);
 }
 
-/* ------------------------------------------------------------ one dream: status card */
+/* ------------------------------------------------------------ one dream */
+function issueURL(d){
+  const s=settings();
+  const body=`id: ${d.id}\n${s.me?"me: "+s.me.replace(/\n/g," ")+"\n":""}shots: ${s.shots}\n---\n${d.text}`;
+  return `https://github.com/${REPO}/issues/new?title=${encodeURIComponent("Film: "+(d.title||firstWords(d.text)))}&body=${encodeURIComponent(body)}`;
+}
 function showDream(d){
   current=d;
   $("dTitle").textContent=d.title||firstWords(d.text);
   $("dDate").textContent=new Date(d.created).toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
   $("dWords").textContent=d.text;
-  $("stage").classList.toggle("portrait",(d.settings&&d.settings.aspect)==="9:16");
-  player.d=null; paintStatus(d);
-  // pick up shots that were still being filmed when the app was closed
-  if(d.state==="filming"&&!running.has(d.id)){ const s=Studio.settings(); running.add(d.id);
-    Studio.models(s.key).then(m=>filmAll(d,Object.assign({},s,d.settings),m,()=>{ saveJournal(); if(current&&current.id===d.id) paintStatus(d) })).finally(()=>running.delete(d.id)) }
+  // the content rules run here first: a dream that puts children with sexual or violent content is never sent
+  const r=rateText(d.text,d.title);
+  const blocked=r.abort;
+  const st=d.state==="ready"?"ready":blocked?"kept":d.state;
+  const S=[], icon=k=>({done:"✓",run:"●",stop:"✕"}[k]||"○"), li=(k,t,sub,tm)=>`<li class="${{done:"done",run:"run",stop:"bad"}[k]||""}"><span class="ic">${icon(k)}</span><span>${t}<small>${sub}</small></span><span class="t">${tm||""}</span></li>`;
+  S.push(li(blocked?"stop":"done","Checking the content rules","On this device, before anything is sent"));
+  S.push(li(st==="new"?"":st==="kept"&&blocked?"":"done","Sending to the film computer",st==="new"?"Tap the button below, then Create on the GitHub page":"Sent"+(d.sentAt?" "+new Date(d.sentAt).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):"")));
+  const shots=settings().shots, waitMin=d.sentAt?Math.round((Date.now()-d.sentAt)/60000):0, est=14+shots*1.3*8;
+  S.push(li(st==="sent"?"run":st==="ready"?"done":st==="failed"?"stop":"","Writing the shots, filming every moment, adding the dream fog",st==="sent"?`Free, on open models. ${waitMin} min so far, about ${est<90?Math.round(est)+" min":(Math.round(est/30)/2)+" hours"} in all.`:st==="failed"?"Something went wrong; the GitHub page says what":"Each moment as described first, then the dream look"));
+  S.push(li(st==="ready"?"done":"","Ready to watch","It appears here by itself"));
+  $("steps").innerHTML=S.join("");
+  $("stTitle").textContent={new:"Film this dream",sent:"Being filmed",ready:"Your film is ready",kept:"Kept as words",failed:"The film wasn't finished",words:"Not filmed yet"}[st]||"";
+  $("eta").textContent=st==="sent"?`${waitMin} min`:"";
+  const msg=blocked?MV_MSG.abort:st==="kept"?(d.msg||MV_MSG.abort):(st==="new"||st==="words")?"The words of this dream will be posted to your public GitHub repository so the free film computer can read them. Anyone can see them there.":r.msg&&st!=="ready"?r.msg:"";
+  $("msg").hidden=!msg; $("msg").textContent=msg;
+  const btns=[];
+  if(!blocked&&(st==="new"||st==="words"||st==="failed")) btns.push(`<a class="btn primary" id="sendBtn" href="${esc(issueURL(d))}" target="_blank" rel="noopener">${st==="failed"?"Try again":"Send to the film computer"}</a>`);
+  if(st==="sent") btns.push(`<a class="btn ghost small" href="https://github.com/${REPO}/issues?q=${encodeURIComponent(d.id)}" target="_blank" rel="noopener">See progress on GitHub</a><button type="button" class="ghost small" id="checkBtn">Check now</button><button type="button" class="ghost small" id="resendBtn">I didn't send it</button>`);
+  $("statusBtns").innerHTML=btns.join("");
+  if($("sendBtn")) $("sendBtn").onclick=()=>{ d.state="sent"; d.sentAt=Date.now(); saveJournal(); setTimeout(()=>showDream(d),300) };
+  if($("checkBtn")) $("checkBtn").onclick=()=>refresh(d);
+  if($("resendBtn")) $("resendBtn").onclick=()=>{ d.state="new"; d.sentAt=null; saveJournal(); showDream(d) };
+  $("statusPanel").hidden=st==="ready";
+  // player
+  const ready=st==="ready";
+  $("playerBtns").hidden=!ready; $("vid").hidden=!ready; $("card").hidden=ready;
+  if(ready){ setVersion(d,player.version) }
+  else $("card").innerHTML=`<div>${esc(st==="kept"?"Kept as words":st==="sent"?"Being filmed…":"Your film appears here")}</div>`;
+  if(ready) loadShots(d); else { $("shotDetails").hidden=true }
 }
-function paintStatus(d){
-  $("dTitle").textContent=d.title||firstWords(d.text);
-  const S=d.steps||{}, icon=k=>({done:"✓",run:"●",stop:"✕"}[k]||"○"), cls=k=>({done:"done",run:"run",stop:"bad"}[k]||"");
-  const rows=[];
-  rows.push(`<li class="${cls(S.rules)}"><span class="ic">${icon(S.rules)}</span><span>Checking the content rules<small>On this device, before anything is sent</small></span><span class="t"></span></li>`);
-  rows.push(`<li class="${cls(S.write)}"><span class="ic">${icon(S.write)}</span><span>Writing the shots<small>${d.writer==="local"?"Following your sentences":"Turning your dream into a shot list"}</small></span><span class="t">${d.shots.length?d.shots.length+" shots":""}</span></li>`);
-  d.shots.forEach((sh,i)=>{
-    const k={done:"done",filming:"run",refused:"stop",failed:"stop"}[sh.state];
-    const t=sh.state==="filming"&&sh.t0?Math.round((Date.now()-sh.t0)/1000)+" s":sh.state==="done"?"ready":sh.state==="refused"?"refused":sh.state==="failed"?"failed":"";
-    rows.push(`<li class="${cls(k)}"><span class="ic">${icon(k)}</span><span>Filming shot ${i+1} of ${d.shots.length}<small>${esc(sh.words||"")}${sh.note&&sh.state!=="done"?" · "+esc(sh.note):""}</small></span><span class="t">${t}</span></li>`);
-  });
-  $("steps").innerHTML=rows.join("");
-  const n=d.shots.length, done=d.shots.filter(x=>x.state==="done"||x.state==="refused"||x.state==="failed").length;
-  const frac=(S.rules==="done"?.05:0)+(S.write==="done"?.1:0)+(n?.85*done/n:0);
-  $("barFill").style.width=(d.state==="ready"?100:Math.round(Math.min(1,frac)*100))+"%";
-  const left=d.state==="filming"?Math.max(1,Math.ceil((n-done)/2)*1.6):0;
-  $("eta").textContent=d.state==="filming"?`about ${Math.round(left)} min left`:d.state==="ready"?"done":"";
-  $("msg").hidden=!d.msg; if(d.msg){ $("msg").textContent=d.msg.text; $("msg").classList.toggle("bad",!!d.msg.bad) }
-  $("statusPanel").querySelector("h2").textContent=d.state==="ready"?"Your film is ready":d.state==="failed"?"The film couldn't be finished":d.state==="words"?"Kept as words":"Making your film";
-  const btns=[]; if(d.state==="failed") btns.push(`<button type="button" class="primary" id="retryBtn">Try again</button>`);
-  $("statusBtns").innerHTML=btns.join(""); if($("retryBtn")) $("retryBtn").onclick=()=>retry(d);
-  $("shotList").innerHTML=d.shots.map((sh,i)=>`<p style="margin-top:10px"><b>Shot ${i+1}</b> · ${esc(sh.words)}</p><p class="prompt">${esc(sh.prompt)}</p>`).join("");
-  $("shotDetails").hidden=!d.shots.length;
-  if(player.d!==d||(d.state==="ready"&&!player.ready&&!player.preparing)) preparePlayer(d); else paintPills();
+const player={version:"dream"};
+function setVersion(d,v){
+  player.version=v; $("vDreamBtn").classList.toggle("on",v==="dream"); $("vLitBtn").classList.toggle("on",v!=="dream");
+  const src=`renders/${encodeURIComponent(d.id)}/${v==="dream"?"dream":"literal"}.mp4`;
+  const vid=$("vid"); if(!vid.src.endsWith(src)){ vid.src=src; vid.poster=`renders/${encodeURIComponent(d.id)}/poster.jpg` }
 }
-function retry(d){
-  const s=Studio.settings();
-  if(d.shots.length&&d.steps&&d.steps.write==="done"){ d.shots.forEach(x=>{ if(x.state!=="done"){ x.state="wait"; x.tries=0; x.note=null; x.softened=false } }); d.msg=null; running.add(d.id);
-    Studio.models(s.key).then(m=>{ d.model=d.model||m[s.tier]; return filmAll(d,s,m,()=>{ saveJournal(); paintStatus(d) }) }).catch(e=>{ d.state="failed"; d.msg={text:keyError(e).message,bad:true}; saveJournal(); paintStatus(d) }).finally(()=>running.delete(d.id)) }
-  else make(d,true);
+$("vDreamBtn").onclick=()=>current&&setVersion(current,"dream");
+$("vLitBtn").onclick=()=>current&&setVersion(current,"literal");
+async function loadShots(d){
+  try{ const r=await fetch(`renders/${encodeURIComponent(d.id)}/shots.json`); if(!r.ok) return; const j=await r.json();
+    if(current!==d) return;
+    $("shotList").innerHTML=(j.shots||[]).map((s,i)=>`<p style="margin-top:10px"><b>Shot ${i+1}</b> · ${esc(s.words)}</p>`).join("");
+    $("shotDetails").hidden=!(j.shots||[]).length }catch(_){}
 }
-$("remakeBtn").onclick=()=>{ if(!current) return; const s=Studio.settings(); if(!s.key){ location.hash="#/settings"; return }
-  if(confirmInline($("remakeBtn"),`Film again, about ${money(Studio.estimate(s))}?`)) { stopPlayer(); player.ready=false; make(current,true) } };
-$("editBtn").onclick=()=>{ if(!current) return; $("dreamText").value=current.text; location.hash="#/" };
-$("delBtn").onclick=()=>{ if(!current) return; if(!confirmInline($("delBtn"),"Tap again to delete")) return;
-  Studio.dropClips(current.id+"/"); journal=journal.filter(x=>x!==current); saveJournal(); location.hash="#/journal" };
-/* two-tap confirm without a browser dialog */
-function confirmInline(btn,ask){ if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent=btn.dataset.label; return true }
-  btn.dataset.label=btn.textContent; btn.dataset.armed="1"; btn.textContent=ask; setTimeout(()=>{ if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent=btn.dataset.label } },5000); return false }
-
-/* ------------------------------------------------------------ player: plays the shots back to back */
-const player={d:null,urls:[],i:0,ready:false,playing:false,cardT:null};
-async function preparePlayer(d){
-  stopPlayer(); player.d=d; player.i=0; player.ready=false; player.preparing=true;
-  player.urls.forEach(u=>u&&u.startsWith("blob:")&&URL.revokeObjectURL(u));
-  player.urls=await Promise.all(d.shots.map(async(sh,i)=>{ if(sh.state!=="done") return null;
-    if(sh.local){ const b=await Studio.getClip(d.id+"/"+i); return b?URL.createObjectURL(b):null } return sh.url||null }));
-  player.preparing=false;
-  if(player.d!==d) return;
-  const any=player.urls.some(Boolean);
-  player.ready=d.state==="ready"&&any;
-  $("playBtn").hidden=!any; $("saveBtn").disabled=!player.ready||!d.shots.every((sh,i)=>sh.state!=="done"||sh.local);
-  $("clipsBtn").disabled=!player.ready;
-  showCard(any?(d.title||""):d.state==="words"?"Kept as words":"Your film appears here when the shots are ready", any?"Tap to play":"");
-  if(any){ const first=player.urls.findIndex(Boolean); $("vid").src=player.urls[first]; $("vid").currentTime=0.1 }
-  paintPills();
-}
-function paintPills(){
-  const d=player.d; if(!d) return;
-  $("pills").innerHTML=d.shots.map((sh,i)=>`<button type="button" data-i="${i}" class="${i===player.i&&player.playing?"on":""} ${sh.state==="refused"||sh.state==="failed"?"bad":""}">${i+1}${sh.state==="done"?"":sh.state==="filming"?" …":sh.state==="wait"?"":" ✕"}</button>`).join("");
-  $("pills").querySelectorAll("button").forEach(b=>b.onclick=()=>{ playFrom(+b.dataset.i) });
-}
-function showCard(text,sub){ $("card").hidden=!text&&!sub; $("card").innerHTML=`<div>${esc(text)}</div>${sub?`<div class="mono">${esc(sub)}</div>`:""}` }
-function stopPlayer(){ clearTimeout(player.cardT); player.playing=false; try{ $("vid").pause() }catch(_){} $("cap").textContent=""; $("censor").hidden=true }
-function playFrom(i){
-  const d=player.d; if(!d||!d.shots.length) return;
-  clearTimeout(player.cardT);
-  if(i>=d.shots.length){ player.playing=false; $("cap").textContent=""; $("censor").hidden=true; showCard(d.title||"","The end · tap to watch again"); $("playBtn").hidden=false; paintPills(); if(player.onEnd) player.onEnd(); return }
-  player.i=i; player.playing=true; $("playBtn").hidden=true; paintPills();
-  const sh=d.shots[i], caps=Studio.settings().captions;
-  $("cap").textContent=caps?sh.words:""; $("censor").hidden=!sh.bar;
-  if(player.urls[i]){ showCard("",""); $("card").hidden=true; const v=$("vid"); if(v.src!==player.urls[i]) v.src=player.urls[i]; v.currentTime=0; v.play().catch(()=>{ player.playing=false; $("playBtn").hidden=false }) }
-  else { $("vid").pause(); $("cap").textContent=""; showCard(sh.words,"This shot couldn't be filmed"); player.cardT=setTimeout(()=>playFrom(i+1),4000) }
-}
-$("vid").addEventListener("ended",()=>{ if(player.playing) playFrom(player.i+1) });
-$("playBtn").onclick=()=>playFrom(0);
-$("stage").addEventListener("click",e=>{ if(e.target===$("playBtn")) return; if(player.playing){ $("vid").paused?$("vid").play():$("vid").pause() } else if(player.urls.some(Boolean)) playFrom(0) });
-
-/* ------------------------------------------------------------ saving */
-$("clipsBtn").onclick=async()=>{
-  const d=player.d; if(!d) return;
-  const files=[]; for(let i=0;i<d.shots.length;i++){ if(d.shots[i].state!=="done") continue; const b=d.shots[i].local?await Studio.getClip(d.id+"/"+i):null; if(b) files.push(new File([b],`${slug(d.title)}-shot${i+1}.mp4`,{type:"video/mp4"})) }
-  if(!files.length){ $("saveNote").textContent="The clips are only on Google's server for now; play them to watch."; return }
-  if(navigator.canShare&&navigator.canShare({files})){ try{ await navigator.share({files,title:d.title}) }catch(_){} return }
-  files.forEach(f=>download(f,f.name));
-};
-const slug=t=>String(t||"dream").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"dream";
-function download(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove() },4000) }
-
-/* Save movie: plays the film once into a canvas recorder (picture, sound, captions and censor bars), then saves it. */
-let audioCtx=null, audioSrc=null;
 $("saveBtn").onclick=async()=>{
-  const d=player.d; if(!d||!player.ready||player.recording) return;
-  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){ $("saveNote").textContent="This browser can't record; use Share clips instead."; return }
-  const v=$("vid"); const W=v.videoWidth||1280, H=v.videoHeight||720;
-  const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d");
-  const stream=c.captureStream(30);
-  try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); if(!audioSrc){ audioSrc=audioCtx.createMediaElementSource(v); audioSrc.connect(audioCtx.destination) }
-    const dest=audioCtx.createMediaStreamDestination(); audioSrc.connect(dest); dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t)); player.dest=dest; await audioCtx.resume() }catch(_){}
-  const type=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
-  const rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:6e6}:{}); const chunks=[];
-  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  player.recording=true; $("saveBtn").disabled=true; $("saveNote").textContent="Recording as it plays…";
-  let raf; const draw=()=>{ x.fillStyle="#000"; x.fillRect(0,0,W,H);
-    if(!$("card").hidden){ x.fillStyle="#0b0d18"; x.fillRect(0,0,W,H); x.fillStyle="#f2efe6"; x.textAlign="center"; x.font=`${Math.round(H/16)}px "Instrument Serif",Georgia,serif`; wrap(x,$("card").firstChild?.textContent||"",W*.8).forEach((l,k,a)=>x.fillText(l,W/2,H/2+(k-(a.length-1)/2)*H/13)) }
-    else { try{ x.drawImage(v,0,0,W,H) }catch(_){} }
-    if(!$("censor").hidden){ x.save(); x.translate(W/2,H*.515); x.rotate(-4*Math.PI/180); x.fillStyle="#000"; x.fillRect(-W*.22,-H*.075,W*.44,H*.15); x.fillStyle="#fff"; x.font=`700 ${Math.round(H/18)}px "IBM Plex Mono",monospace`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("C E N S O R E D",0,0); x.restore() }
-    const cap=$("cap").textContent; if(cap){ x.font=`${Math.round(H/22)}px "Instrument Serif",Georgia,serif`; x.textAlign="center"; x.textBaseline="alphabetic"; x.shadowColor="#000"; x.shadowBlur=8; x.fillStyle="#f2efe6"; const ls=wrap(x,cap,W*.86); ls.forEach((l,k)=>x.fillText(l,W/2,H*.94-(ls.length-1-k)*H/19)); x.shadowBlur=0 }
-    raf=requestAnimationFrame(draw) };
-  draw(); rec.start(500);
-  player.onEnd=()=>{ player.onEnd=null; setTimeout(()=>rec.stop(),400) };
-  rec.onstop=()=>{ cancelAnimationFrame(raf); player.recording=false; $("saveBtn").disabled=false; try{ player.dest&&audioSrc.disconnect(player.dest) }catch(_){}
-    const blob=new Blob(chunks,{type:rec.mimeType||type||"video/webm"}); const ext=/mp4/.test(blob.type)?"mp4":"webm"; const f=new File([blob],`${slug(d.title)}.${ext}`,{type:blob.type});
-    $("saveNote").textContent="";
-    if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia("(pointer:coarse)").matches) navigator.share({files:[f],title:d.title}).catch(()=>download(f,f.name)); else download(f,f.name) };
-  playFrom(0);
+  const d=current; if(!d) return; const v=player.version;
+  const name=`${(d.title||"dream").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"dream"}${v==="dream"?"":"-as-described"}.mp4`;
+  $("saveBtn").disabled=true; $("saveBtn").textContent="Saving…";
+  try{ const b=await (await fetch(`renders/${encodeURIComponent(d.id)}/${v==="dream"?"dream":"literal"}.mp4`)).blob(); const f=new File([b],name,{type:"video/mp4"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia("(pointer:coarse)").matches) await navigator.share({files:[f],title:d.title}).catch(()=>{});
+    else { const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove() },4000) }
+  }catch(_){}
+  $("saveBtn").disabled=false; $("saveBtn").textContent="Save video";
 };
-function wrap(x,text,maxW){ const out=[]; let cur=""; for(const w of String(text).split(/\s+/)){ const t=cur?cur+" "+w:w; if(x.measureText(t).width>maxW&&cur){ out.push(cur); cur=w } else cur=t } if(cur) out.push(cur); return out }
+$("editBtn").onclick=()=>{ if(!current) return; $("dreamText").value=current.text; location.hash="#/" };
+$("delBtn").onclick=()=>{ const b=$("delBtn"); if(!current) return;
+  if(!b.dataset.armed){ b.dataset.armed="1"; b.textContent="Tap again to delete"; setTimeout(()=>{ delete b.dataset.armed; b.textContent="Delete" },5000); return }
+  delete b.dataset.armed; b.textContent="Delete"; journal=journal.filter(x=>x!==current); saveJournal(); location.hash="#/journal" };
 
 /* ------------------------------------------------------------ journal list */
 function renderJournal(){
-  $("jlist").innerHTML=journal.length?journal.map(d=>`<a class="jitem" href="#/dream/${encodeURIComponent(d.id)}"><b>${esc(d.title||firstWords(d.text))}</b><span>${esc(new Date(d.created).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))} · ${{ready:"filmed",filming:"filming…",making:"filming…",failed:"not finished",words:"words only",new:"words only"}[d.state]||""} · ${esc(d.text)}</span></a>`).join(""):`<p class="dim">No dreams yet. <a href="#/">Tell me one.</a></p>`;
+  $("jlist").innerHTML=journal.length?journal.map(d=>`<a class="jitem" href="#/dream/${encodeURIComponent(d.id)}"><b>${esc(d.title||firstWords(d.text))}</b><span>${esc(new Date(d.created).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))} · ${{ready:"filmed",sent:"being filmed…",failed:"not finished",kept:"words only"}[d.state]||"words only"} · ${esc(d.text)}</span></a>`).join(""):`<p class="dim">No dreams yet. <a href="#/">Tell me one.</a></p>`;
 }
-
 /* ------------------------------------------------------------ settings */
-function renderSettings(){
-  const s=Studio.settings();
-  $("sKey").value=s.key;
-  $("sTier").innerHTML=Object.entries(VEO_TIERS).map(([k,t])=>`<option value="${k}">${t.label} · about $${t.price["720p"].toFixed(2)}/s</option>`).join("");
-  $("sShots").innerHTML=[2,3,4,5,6,8,10].map(n=>`<option>${n}</option>`).join("");
-  $("sTier").value=s.tier; $("sRes").value=s.res; $("sAspect").value=s.aspect; $("sShots").value=s.shots; $("sSecs").value=s.secs; $("sCaps").value=s.captions?"1":"0"; $("sMe").value=s.me;
-  costLine();
-}
-function readSettings(){ const s=Studio.settings();
-  Object.assign(s,{key:$("sKey").value.trim(),tier:$("sTier").value,res:$("sRes").value,aspect:$("sAspect").value,shots:+$("sShots").value,secs:+$("sSecs").value,captions:$("sCaps").value==="1",me:$("sMe").value.trim()});
-  Studio.save(s); costLine(); }
-function costLine(){ const s=Studio.settings(); $("costLine").textContent=`A dream of ${s.shots} shots × ${s.secs} s costs about ${money(Studio.estimate(s))} with ${VEO_TIERS[s.tier].label} at ${s.res}. Google bills your account directly.` }
-["sKey","sTier","sRes","sAspect","sShots","sSecs","sCaps","sMe"].forEach(id=>$(id).addEventListener("change",readSettings));
-$("checkBtn").onclick=async()=>{ readSettings(); const s=Studio.settings(); if(!s.key){ $("checkOut").textContent="Paste a key first."; return }
-  $("checkOut").textContent="Checking…";
-  try{ const m=await Studio.models(s.key,true);
-    $("checkOut").textContent=m.veoAll.length?`Works. Video: ${m[s.tier]||m.veoAll[0]}. Shot writer: ${m.text||"none found (your sentences are used)"}.`:"The key works, but it can't use any Veo model yet. Turn on billing in Google AI Studio.";
-  }catch(e){ $("checkOut").textContent=keyError(e).message } };
+function renderSettings(){ const s=settings(); $("sMe").value=s.me; $("sShots").value=String(s.shots) }
+["sMe","sShots"].forEach(id=>$(id).addEventListener("change",()=>saveSettings({me:$("sMe").value.trim(),shots:+$("sShots").value})));
 
-/* ------------------------------------------------------------ start */
+/* ------------------------------------------------------------ start: watch for films that are being made */
 route();
-setInterval(()=>{ if(current&&(current.state==="filming"||current.state==="making")) paintStatus(current) },1000);
+async function poll(){ const waiting=journal.filter(d=>d.state==="sent"); if(waiting.length){ await loadFilms(true); for(const d of waiting) await refresh(d) } else if(current) showDream(current) }
+setInterval(()=>{ if(!document.hidden) poll() },45000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) poll() });
+poll();
 
 /* offline app shell + "Tap to update" */
 if("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !/claude\.(ai|site)$|claudeusercontent|anthropic/.test(location.hostname)){

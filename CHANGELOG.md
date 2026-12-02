@@ -2,6 +2,27 @@
 
 Night Reels versions are plain numbers: v1, v2, v3… Each version is pushed to `main`.
 
+## v10 — 2026-12-02
+
+- **Free films, as close to the words as possible, then the dream fog.** v9 used a paid video service; v10 removes
+  it. Films are now made with open models only: Qwen3-4B writes one shot per moment of the dream (a cast described
+  once and repeated in every shot, two pictures when something changes, like a friend turning into a fish), and
+  Z-Image-Turbo paints each moment. A 3D camera move with depth turns each picture into a shot. The first version is
+  the dream **as described**; the dream fog (pale when calm, dark when frightening), warp, grain and low frame rate
+  go on top to make the **dream** version. The app plays both.
+- **The free film computer.** Pictures take about 8 minutes each without a GPU, so films are made by a GitHub Actions
+  job in the repository (free for public repos), not on the phone. In the app, "Save and film it" then "Send to the
+  film computer" opens a GitHub page with the dream filled in; tap Create. Progress is posted on that page, and the
+  film appears in the app by itself, usually in 1 to 2 hours. It can also run on any computer (`film/README.md`).
+- Content rules unchanged and checked twice (in the app before sending, and on every shot the writer produces): M
+  rating, PG with children, a reaction cut instead of blood or death, a comic CENSORED bar for nudity, and dreams that
+  put children with sexual or violent content are never sent.
+- Privacy: the repository is public, so the words of a dream you film and its film are public. Dreams you don't film
+  stay on the device. The app says this before you send.
+- Removed: the Google key, Veo and Gemini (`studio.js`). New: `film/` (shot writer, film maker, job, model download and
+  renderer build scripts), `.github/workflows/film.yml`, `renders/films.json`, `tests/v10_test.js` (16 checks).
+  Service worker cache `night-reels-v10`; films are fetched network first.
+
 ## v9 — 2026-12-01
 
 - **Back to basics: a real video of your dream.** Every earlier version drew the dream itself (Blender scenes, then
